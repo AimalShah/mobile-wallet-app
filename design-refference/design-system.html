@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MintVolt Design System — Visual Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg-canvas:#76B8A6;--surface-app-gradient:linear-gradient(180deg,#D5F3D7 0%,#E7F9E8 45%,#F2FBF3 100%);--surface-card:#FFF;--surface-input:#F5F7F6;--accent-primary:#F2FF49;--ink-primary:#121414;--ink-secondary:#6B7572;--ink-tertiary:#8A9490;--semantic-positive:#16A34A;--semantic-negative:#DC2626;--semantic-warning:#D97706;--tag-euro-bg:#E8F8EE;--tag-gbp-bg:#EEF2FF;--font-sans:'Plus Jakarta Sans','Inter',sans-serif;--radius-phone:36px;--radius-sheet:32px;--radius-hero:24px;--radius-tile:18px;--radius-pill:9999px;--shadow-soft:0 12px 32px -8px rgba(18,20,20,.08);--shadow-phone:0 32px 64px -16px rgba(18,20,20,.22),0 0 0 8px rgba(255,255,255,.35);}
+*{box-sizing:border-box}body{margin:0;background:#EDF3F1;color:var(--ink-primary);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:8px 0}h2{font-size:20px;letter-spacing:-.02em;margin:0 0 14px}h3{font-size:14px;margin:0 0 10px;color:var(--ink-secondary)}
+.eyebrow{color:var(--semantic-positive);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.lead{max-width:760px;color:var(--ink-secondary);font-size:14px;line-height:1.8;margin:0 0 22px}
+.panel{background:#fff;border-radius:24px;box-shadow:var(--shadow-soft);padding:24px;margin:18px 0}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.swatch{border-radius:18px;overflow:hidden;border:1px solid rgba(18,20,20,.06);background:#fff}.swatch .c{height:86px}.swatch .m{padding:10px 12px;font-size:11px;line-height:1.6}.swatch b{display:block;font-size:12px;color:var(--ink-primary)}
+.type-row{padding:12px 0;border-bottom:1px solid rgba(18,20,20,.06);display:flex;gap:16px;align-items:baseline}.type-row:last-child{border:0}.meta{width:260px;flex:none;font-size:11px;color:var(--ink-secondary);line-height:1.7}
+.phone{width:360px;height:740px;border-radius:36px;background:var(--surface-app-gradient);box-shadow:var(--shadow-phone);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:34px;padding:14px 24px 0;display:flex;justify-content:space-between;font-size:10px;font-weight:700}
+.content{padding:10px 20px 96px;flex:1}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.icon-btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px}.icon-btn.solid{width:36px;height:36px;background:var(--ink-primary);color:#fff}
+.hero-shell{background:#fff;border-radius:28px;padding:6px;box-shadow:var(--shadow-soft)}.hero-card{background:var(--accent-primary);border-radius:24px;padding:16px 16px 18px;text-align:center;background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:shimmer 5s linear infinite}
+@keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}.progress-number{margin:10px 0 4px;font-size:36px;font-weight:800;line-height:1.1;letter-spacing:-.03em}.sub{font-size:11px;font-weight:600;color:rgba(18,20,20,.75)}
+.primary{width:100%;min-height:48px;border:0;border-radius:9999px;background:var(--ink-primary);color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(18,20,20,.18);cursor:pointer}
+.secondary{width:100%;min-height:48px;border:0;border-radius:9999px;background:#fff;color:var(--ink-primary);font-size:14px;font-weight:600;box-shadow:var(--shadow-soft);cursor:pointer}
+.task{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--shadow-soft);display:flex;align-items:center;gap:12px}
+.ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--ink-primary);color:#2DD4BF;flex:none}.ico.mint{background:var(--tag-euro-bg);color:var(--semantic-positive)}.ico.peri{background:var(--tag-gbp-bg);color:#4F46E5}
+.copy strong{display:block;font-size:14px;font-weight:600}.copy small{display:block;margin-top:3px;font-size:11px;color:var(--ink-tertiary)}
+.amt-pos{color:var(--semantic-positive);font-weight:700;font-size:14px;margin-left:auto}.amt-neg{color:var(--semantic-negative);font-weight:700;font-size:14px;margin-left:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 14px;border-radius:9999px;background:#fff;color:var(--ink-secondary);font-size:12px;font-weight:600;box-shadow:var(--shadow-soft)}.chip.active{background:var(--ink-primary);color:#fff}
+.field{display:grid;gap:6px;font-size:11px;font-weight:600;color:var(--ink-secondary)}.field input{min-height:46px;padding:0 14px;border-radius:14px;border:1px solid transparent;background:var(--surface-input);font:500 13px var(--font-sans);color:var(--ink-primary)}.field input.focus{border-color:var(--ink-primary);background:#fff}
+.nav{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border:1px solid #fff;border-radius:9999px;box-shadow:var(--shadow-soft);padding:6px 12px;display:flex;gap:12px}
+.nav i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink-secondary);font-style:normal;font-size:11px}.nav i.on{background:var(--ink-primary);color:#fff}
+.note{font-size:12px;color:var(--ink-secondary);line-height:1.8}
+.token-table{width:100%;border-collapse:collapse;font-size:12px}.token-table td,.token-table th{padding:10px 8px;border-bottom:1px solid rgba(18,20,20,.06);text-align:left;vertical-align:top}.token-table th{color:var(--ink-secondary);font-size:11px}
+.pill{display:inline-block;padding:4px 10px;border-radius:9999px;font-size:10px;font-weight:700}.ok{background:var(--tag-euro-bg);color:var(--semantic-positive)}.warn{background:#FEF3C7;color:#B45309}.bad{background:#FEE2E2;color:var(--semantic-negative)}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.phone{width:100%;max-width:360px}}
+</style></head><body>
+<div class="wrap">
+  <div class="eyebrow">MintVolt · Design System</div>
+  <h1>Pixel-perfect visual reference</h1>
+  <p class="lead">Source of truth: <code>docs/design-system.md</code>. This page renders the MintVolt tokens, components, and motion for visual QA. No app code. Reference screens: <code>design-refference/wallet_mintvolt_screens (2).html</code>.</p>
+
+  <div class="panel"><h2>Color tokens</h2>
+    <div class="grid g4">
+      <div class="swatch"><div class="c" style="background:#76B8A6"></div><div class="m"><b>bg.canvas</b>#76B8A6</div></div>
+      <div class="swatch"><div class="c" style="background:linear-gradient(180deg,#D5F3D7 0%,#E7F9E8 45%,#F2FBF3 100%)"></div><div class="m"><b>bg.app.gradient</b>#D5F3D7 → #F2FBF3</div></div>
+      <div class="swatch"><div class="c" style="background:#F2FF49"></div><div class="m"><b>accent.primary</b>#F2FF49</div></div>
+      <div class="swatch"><div class="c" style="background:#121414"></div><div class="m"><b>ink.primary</b>#121414</div></div>
+      <div class="swatch"><div class="c" style="background:#6B7572"></div><div class="m"><b>ink.secondary</b>#6B7572</div></div>
+      <div class="swatch"><div class="c" style="background:#8A9490"></div><div class="m"><b>ink.tertiary</b>#8A9490</div></div>
+      <div class="swatch"><div class="c" style="background:#16A34A"></div><div class="m"><b>semantic.positive</b>#16A34A</div></div>
+      <div class="swatch"><div class="c" style="background:#DC2626"></div><div class="m"><b>semantic.negative</b>#DC2626</div></div>
+      <div class="swatch"><div class="c" style="background:#F5F7F6"></div><div class="m"><b>surface.input</b>#F5F7F6</div></div>
+      <div class="swatch"><div class="c" style="background:#E8F8EE"></div><div class="m"><b>tag.mint.bg</b>#E8F8EE</div></div>
+      <div class="swatch"><div class="c" style="background:#EEF2FF"></div><div class="m"><b>tag.peri.bg</b>#EEF2FF</div></div>
+      <div class="swatch"><div class="c" style="background:#FFFFFF;border-bottom:1px solid #eee"></div><div class="m"><b>surface.card</b>#FFFFFF</div></div>
+    </div>
+  </div>
+
+  <div class="panel"><h2>Typography</h2>
+    <div class="type-row"><div class="meta">Display / Amount XL<br>36/40 · 800 · -0.03em</div><div style="font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.1">Rs 84,250.00</div></div>
+    <div class="type-row"><div class="meta">H1 / Hero<br>24/29 · 800 · -0.03em</div><div style="font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.2">Send, receive and track activity</div></div>
+    <div class="type-row"><div class="meta">H2 / Section<br>20/25 · 700 · -0.02em</div><div style="font-size:20px;font-weight:700;letter-spacing:-.02em">Welcome back, Aimal.</div></div>
+    <div class="type-row"><div class="meta">H3 / Top bar<br>16/21 · 600 · -0.01em</div><div style="font-size:16px;font-weight:600;letter-spacing:-.01em">Transaction details</div></div>
+    <div class="type-row"><div class="meta">Body strong<br>14/20 · 600</div><div style="font-size:14px;font-weight:600">Eva Novak · Main wallet</div></div>
+    <div class="type-row"><div class="meta">Body / Caption / Micro<br>13-11 / 500-600</div><div style="font-size:13px;color:var(--ink-secondary);line-height:1.7">Body 13/500. Caption 12/500. <span style="font-size:11px">Micro 11/500 hint text.</span></div></div>
+  </div>
+  <div class="panel"><h2>Components</h2>
+    <div class="grid g2">
+      <div>
+        <h3>Buttons / Chips / Inputs</h3>
+        <div style="display:grid;gap:12px;max-width:340px">
+          <button class="primary">Primary action (48 / pill / obsidian)</button>
+          <button class="secondary">Secondary action (48 / pill / white)</button>
+          <div class="chips"><span class="chip active">All</span><span class="chip">Incoming</span><span class="chip">Outgoing</span></div>
+          <label class="field">Email or phone number<input value="aimal@example.com"></label>
+          <label class="field">Focused<input class="focus" value="Typing…"></label>
+          <div class="note"><span class="pill ok">Success</span> <span class="pill warn">Pending</span> <span class="pill bad">Failed</span></div>
+        </div>
+      </div>
+      <div>
+        <h3>Hero + List (pixel reference)</h3>
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>● ◒ ▰</span></div>
+          <div class="content">
+            <div class="topbar"><div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;border-radius:50%;background:var(--ink-primary);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;box-shadow:0 0 0 2px #fff">AS</div><span style="font-size:15px;font-weight:600">Hi, Aimal!</span></div><div class="icon-btn">🔔</div></div>
+            <div class="hero-shell"><div class="hero-card"><div class="row"><span>PKR · Active</span><span>◉</span></div><div class="progress-number" style="font-size:34px">Rs 84,250.00</div><div class="sub">Pending: Rs 1,200.00</div></div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:12px 0 8px;text-align:center;font-size:10px;font-weight:600;color:var(--ink-secondary)">
+                <div style="border-right:1px solid rgba(18,20,20,.1)"><div style="font-size:18px;color:var(--ink-primary)">↗</div>Send</div>
+                <div style="border-right:1px solid rgba(18,20,20,.1)"><div style="font-size:18px;color:var(--ink-primary)">+</div>Add</div>
+                <div style="border-right:1px solid rgba(18,20,20,.1)"><div style="font-size:18px;color:var(--ink-primary)">↓</div>Withdraw</div>
+                <div><div style="font-size:18px;color:var(--ink-primary)">⌗</div>Scan</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:22px 4px 10px"><span style="font-size:14px;font-weight:600">Recent activity</span><span style="font-size:12px;color:var(--ink-secondary)">See all</span></div>
+            <div style="display:grid;gap:10px">
+              <div class="task"><div class="ico peri">EN</div><div class="copy"><strong>Eva Novak</strong><small>Received · Today</small></div><div class="amt-pos">+Rs 5,710</div></div>
+              <div class="task"><div class="ico">MG</div><div class="copy"><strong>Megogo</strong><small>Paid · Yesterday</small></div><div class="amt-neg">-Rs 847</div></div>
+            </div>
+          </div>
+          <div class="nav"><i class="on">⌂</i><i>≡</i><i>▭</i><i>◌</i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel"><h2>Motion spec</h2>
+    <table class="token-table">
+      <tr><th>Token</th><th>Value</th><th>Use</th></tr>
+      <tr><td>screen-enter</td><td>600ms cubic-bezier(.2,.8,.2,1), y+24→0</td><td>Screen mount</td></tr>
+      <tr><td>content-stagger</td><td>550ms, delays .10–.50s</td><td>Content blocks</td></tr>
+      <tr><td>hero-shimmer</td><td>5000ms linear infinite</td><td>Lime hero sheen</td></tr>
+      <tr><td>balance-count</td><td>1400ms ease-out cubic</td><td>Dashboard balance</td></tr>
+      <tr><td>success-pop + ring</td><td>700ms pop, 1800ms ring</td><td>Transfer/result success</td></tr>
+      <tr><td>scan-sweep</td><td>2600ms ease-in-out infinite</td><td>QR scanner</td></tr>
+      <tr><td>reduced-motion</td><td>disable non-essential motion</td><td>Accessibility</td></tr>
+    </table>
+  </div>
+
+  <div class="panel"><h2>Production extension rules</h2>
+    <p class="note">New screens must use only these tokens/components. Add states (loading/empty/error/offline/permission) using same surfaces: white cards, obsidian primary action, lime only for positive highlight, red/green semantic only for status/delta. Every receipt/result/dashboard includes the simulated-environment disclosure.</p>
+  </div>
+</div>
+</body></html>

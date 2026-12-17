@@ -1,0 +1,1940 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MintVolt — Customer App Storyboard (47 screens · HTML Canvas)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDF3F1; --stage:#76B8A6; --ink:#121414; --ink2:#6B7572;
+    --lime:#F2FF49; --card:#FFFFFF; --mint:#E8F8EE; --line:rgba(18,20,20,.10);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  body.locked{overflow:hidden}
+  .hd{max-width:1452px;margin:0 auto;padding:36px 22px 16px}
+  .hd .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;
+    font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    padding:7px 13px;border-radius:999px;
+  }
+  .hd .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--lime);display:block}
+  .hd h1{margin:14px 0 8px;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
+  .hd p{margin:0;max-width:760px;color:var(--ink2);font-size:14px;line-height:1.7}
+  .hd p b{color:var(--ink);font-weight:600}
+  .bar{
+    position:sticky;top:0;z-index:6;
+    background:rgba(237,243,241,.92);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .bar-in{
+    max-width:1452px;margin:0 auto;padding:10px 22px;
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  }
+  .bar label{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--ink2);letter-spacing:.06em;text-transform:uppercase}
+  .bar select,.bar button{
+    font:inherit;font-size:12px;font-weight:600;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;cursor:pointer;transition:box-shadow .15s,transform .1s;
+  }
+  .bar select:hover,.bar button:hover{box-shadow:0 6px 16px -8px rgba(18,20,20,.35)}
+  .bar button:active{transform:scale(.97)}
+  .bar button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .bar .chk{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:12px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+  .bar .chk input{accent-color:var(--ink);width:14px;height:14px;cursor:pointer}
+  .bar .stat{margin-left:auto;font-size:11px;font-weight:600;color:var(--ink2)}
+  .stage{max-width:1452px;margin:18px auto 0;padding:0 12px}
+  #board{
+    display:block;width:100%;height:auto;background:var(--stage);
+    border-radius:26px;box-shadow:0 40px 80px -50px rgba(18,20,20,.65);
+    cursor:default;
+  }
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+  #tip{
+    position:fixed;z-index:9;pointer-events:none;display:none;max-width:300px;
+    background:var(--ink);color:#fff;border-radius:14px;padding:11px 14px;
+    box-shadow:0 18px 40px -14px rgba(18,20,20,.6);
+  }
+  #tip .t{font-size:12px;font-weight:700;letter-spacing:-.01em}
+  #tip .t span{color:var(--lime)}
+  #tip .d{margin-top:5px;font-size:11px;font-weight:500;line-height:1.55;color:rgba(255,255,255,.72)}
+  #tip .k{margin-top:7px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+  .ft{max-width:1452px;margin:26px auto 0;padding:22px 22px 60px;border-top:1px solid var(--line);color:var(--ink2);font-size:12.5px;line-height:1.8}
+  .ft b{color:var(--ink);font-weight:700}
+  .ft a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--lime)}
+  .ft .row{display:flex;gap:26px;flex-wrap:wrap;justify-content:space-between}
+  @media (max-width:720px){ .bar .stat{display:none} .hd{padding-top:26px} }
+  @media print{
+    .bar,#tip,#fx,.hd p{display:none!important}
+    body{background:#fff}
+    .stage{max-width:none;padding:0;margin:0}
+    #board{border-radius:0;box-shadow:none;width:100%!important}
+    .ft{page-break-before:always}
+  }
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <span class="eyebrow"><i></i>MintVolt · Design reference</span>
+  <h1>Customer app storyboard — 47 screens</h1>
+  <p>Every panel below is drawn live with the <b>HTML Canvas 2D API</b> from the MintVolt design
+     tokens in <b>docs/design-system.md</b> — no images, no DOM mock-ups. Panels follow the screen
+     inventory in §7, annotated with requirement IDs, entry/exit flows and the production states each
+     screen must ship. <b>Click any panel to inspect it</b>; the journey map at the bottom traces the
+     five core user flows.</p>
+</header>
+
+<div class="bar">
+  <div class="bar-in">
+    <label>Act <select id="bandSel" aria-label="Jump to act"><option value="">All acts</option></select></label>
+    <label class="chk"><input type="checkbox" id="arrowsChk" checked> Flow arrows</label>
+    <label>Zoom <select id="zoomSel" aria-label="Zoom">
+      <option value="fit">Fit width</option>
+      <option value="0.75">75%</option>
+      <option value="1">100%</option>
+      <option value="1.25">125%</option>
+      <option value="1.5">150%</option>
+    </select></label>
+    <button id="exportBtn" class="primary" type="button">Export PNG</button>
+    <button id="clearBtn" type="button">Clear focus</button>
+    <span class="stat" id="statLine">rendering…</span>
+  </div>
+</div>
+
+<main class="stage"><canvas id="board" role="img"
+  aria-label="Storyboard of 47 MintVolt mobile wallet screens arranged in 14 acts with flow arrows"></canvas></main>
+
+<footer class="ft">
+  <div class="row">
+    <div>
+      <b>Source of truth</b> — <a href="../docs/design-system.md">docs/design-system.md</a> ·
+      <a href="../docs/SRS.md">docs/SRS.md</a> ·
+      <a href="wallet_mintvolt_screens%20(2).html">reference screens</a><br>
+      Panel size 360×740 @ 0.55 · grid 6 columns · band order = screen inventory §7 (01–47).
+    </div>
+    <div style="text-align:right">
+      <b>States every data screen must cover</b><br>
+      loading (skeleton) · empty · error · offline · permission denied<br>
+      Simulated-environment disclosure (FR-DSCL-01) on dashboard + every receipt.
+    </div>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+/* ============================================================
+   MintVolt storyboard — Canvas 2D renderer
+   Architecture: one big #board canvas (all 47 panels) + one
+   fixed #fx canvas for hover highlight + detail overlay.
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+const board = $('board'), BG = board.getContext('2d');
+const fx = $('fx'), FG = fx.getContext('2d');
+const tip = $('tip');
+let g = BG;            // active context for every draw helper
+let S = 1;             // current unit scale (design px -> canvas px), used for shadows
+
+/* ---------- tokens (docs/design-system.md §2) ---------- */
+const K = {
+  stage:'#76B8A6', mintA:'#D5F3D7', mintB:'#E7F9E8', mintC:'#F2FBF3',
+  card:'#FFFFFF', input:'#F5F7F6', lime:'#F2FF49',
+  ink:'#121414', ink2:'#6B7572', ink3:'#8A9490', inv:'#FFFFFF',
+  pos:'#16A34A', neg:'#DC2626', warn:'#D97706',
+  mintBg:'#E8F8EE', periBg:'#EEF2FF', peri:'#4F46E5', teal:'#2DD4BF',
+  div:'rgba(18,20,20,0.06)', divS:'rgba(18,20,20,0.10)',
+  scrim:'rgba(18,20,20,0.32)', redSoft:'#FEE2E2', amberSoft:'#FEF3C7',
+  softWhite:'rgba(255,255,255,0.75)'
+};
+const F = (w, s) => `${w} ${s}px "Plus Jakarta Sans","Inter",system-ui,-apple-system,sans-serif`;
+
+/* ---------- board geometry ---------- */
+const W = 1452, COLS = 6, PS = 0.55;          // design width, columns, phone scale
+const PW = Math.round(360 * PS), PH = Math.round(740 * PS);   // 198 x 407
+const PAD_X = 32, GAP_X = 40, GAP_Y = 56;
+const LABEL_H = 40, NOTE_H = 24, CELL_H = LABEL_H + PH + NOTE_H;  // 471
+const BAND_H = 60, BAND_GAP = 34, HEAD_H = 212;
+
+/* ---------- low level helpers ---------- */
+function pathRR(x, y, w, h, r) {
+  const m = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  g.beginPath();
+  g.moveTo(x + m, y);
+  g.arcTo(x + w, y, x + w, y + h, m);
+  g.arcTo(x + w, y + h, x, y + h, m);
+  g.arcTo(x, y + h, x, y, m);
+  g.arcTo(x, y, x + w, y, m);
+  g.closePath();
+}
+function sh(blur, oy, color) {
+  g.shadowColor = color || 'rgba(18,20,20,0.08)';
+  g.shadowBlur = blur * S; g.shadowOffsetY = oy * S; g.shadowOffsetX = 0;
+}
+function shOff() { g.shadowColor = 'rgba(0,0,0,0)'; g.shadowBlur = 0; g.shadowOffsetY = 0; }
+function box(x, y, w, h, r, fill, shadow) {
+  if (shadow) sh(32, 12);
+  pathRR(x, y, w, h, r); g.fillStyle = fill; g.fill();
+  shOff();
+}
+function line(x1, y1, x2, y2, color, w) {
+  g.strokeStyle = color; g.lineWidth = w || 1;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+}
+function TW(str, w, s, ls) {
+  g.font = F(w, s);
+  if ('letterSpacing' in g) g.letterSpacing = (ls || 0) + 'px';
+  const m = g.measureText(str).width;
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  return m;
+}
+function ellip(str, w, s, max, ls) {
+  if (TW(str, w, s, ls) <= max) return str;
+  let lo = 0, hi = str.length;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (TW(str.slice(0, mid) + '…', w, s, ls) <= max) lo = mid; else hi = mid - 1;
+  }
+  return str.slice(0, lo) + '…';
+}
+function T(str, x, y, o) {
+  o = o || {};
+  const s = o.s || 14, w = o.w || 500, c = o.c || K.ink;
+  const a = o.a || 'left', b = o.b || 'alphabetic', ls = o.ls || 0, max = o.max || 0;
+  g.save();
+  if (o.alpha != null) g.globalAlpha *= o.alpha;
+  g.font = F(w, s); g.fillStyle = c; g.textAlign = a; g.textBaseline = b;
+  if ('letterSpacing' in g) g.letterSpacing = ls + 'px';
+  const t = max ? ellip(String(str), w, s, max, ls) : String(str);
+  g.fillText(t, x, y);
+  g.restore();
+  return t;
+}
+function wrap(str, x, y, maxW, lh, o) {
+  o = o || {};
+  const words = String(str).split(' ');
+  let lineStr = '', yy = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = lineStr ? lineStr + ' ' + words[i] : words[i];
+    if (TW(test, o.w || 500, o.s || 13) > maxW && lineStr) { T(lineStr, x, yy, o); yy += lh; lineStr = words[i]; }
+    else lineStr = test;
+  }
+  if (lineStr) { T(lineStr, x, yy, o); yy += lh; }
+  return yy;
+}
+function circ(cx, cy, r, fill) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); }
+
+/* ---------- iconography (24 viewBox stroke paths) ---------- */
+const PATHS = {
+  home:'m3 10.5 9-7.5 9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+  act:'M4 7h16M4 12h16M4 17h10',
+  card:'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',
+  user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 3.6-6 8-6s8 2 8 6',
+  back:'m15 18-6-6 6-6',
+  chev:'m9 6 6 6-6 6',
+  bell:'M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10.3 21a2 2 0 0 0 3.4 0',
+  eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  eyeoff:'M4 4l16 16 M10.6 10.7A3 3 0 0 0 12 15a3 3 0 0 0 2.3-1.1 M6.5 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.7-1.2 M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3 4',
+  send:'M7 17 17 7M8 7h9v9',
+  plus:'M12 5v14M5 12h14',
+  down:'M12 4v13m-6-6 6 6 6-6M5 21h14',
+  qr:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16',
+  ok:'m5 12.5 4.5 4.5L19 7.5',
+  fp:'M12 11v3a6 6 0 0 1-1 3M8 14a4 4 0 0 1 8 0v1M5 11a7 7 0 0 1 14 0v3M5 14v1a9 9 0 0 0 2 5M19 17a10 10 0 0 1-1 2',
+  spark:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2',
+  bank:'M3 10 12 4l9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18',
+  search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3',
+  filter:'M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M8 14v4',
+  lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z',
+  clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',
+  alert:'M12 3 2 20h20L12 3z M12 10v4 M12 17h.01',
+  x:'M6 6l12 12M18 6 6 18',
+  download:'M12 4v12m-5-5 5 5 5-5M5 20h14',
+  help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.8 M12 17h.01',
+  shield:'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z',
+  mail:'M3 6h18v12H3z M3.5 7l8.5 6.5L20.5 7',
+  phone:'M6 3h4l2 5-2.5 1.5a12 12 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z',
+  snow:'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9',
+  copy:'M9 9h11v11H9z M5 15H4V4h11v1',
+  trash:'M4 7h16 M9 7V5h6v2 M6 7l1 13h10l1-13 M10 11v6 M14 11v6',
+  wallet:'M3 7a2 2 0 0 1 2-2h13v4 M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9H5a2 2 0 0 1-2-2z M17 14h2',
+  info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01',
+  refresh:'M20 12a8 8 0 1 1-2.3-5.7 M20 4v5h-5',
+  msg:'M4 5h16v11H9l-5 4V5z',
+  calendar:'M4 6h16v15H4z M4 10h16 M8 3v4 M16 3v4',
+  share:'M12 16V4m-4 4-4 4 4 4 M5 14v6h14v-6',
+  doc:'M6 3h8l4 4v14H6z M14 3v4h4 M9 13h6 M9 17h6',
+  check2:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12.5l2.5 2.5L16 9.5',
+  swap:'M4 8h13m-4-4 4 4-4 4 M20 16H7m4 4-4-4 4-4',
+  globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9c-2.6-2.6-3.6-5.6-3.6-9S9.4 5.6 12 3z',
+  camera:'M4 8h3l1.5-2h7L17 8h3v11H4z M12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  key:'M14.5 4a5.5 5.5 0 1 0-4.2 9.1L4 19.4V21h2.5v-2h2v-2h2l1.8-1.8A5.5 5.5 0 0 0 14.5 4z M16.5 7.5h.01',
+  logout:'M14 4H6v16h8 M11 12h10m-3-3 3 3-3 3',
+  device:'M4 5h16v11H4z M9 20h6 M12 16v4'
+};
+function ic(name, cx, cy, size, color, sw) {
+  const d = PATHS[name]; if (!d) return;
+  color = color || K.ink; sw = sw == null ? 2 : sw;
+  g.save();
+  g.translate(cx, cy); g.scale(size / 24, size / 24); g.translate(-12, -12);
+  g.strokeStyle = color; g.lineWidth = sw * 24 / size;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.stroke(new Path2D(d));
+  g.restore();
+}
+
+/* ============================================================
+   COMPONENT LIBRARY — every component drawn from §3 pixel specs
+   ============================================================ */
+
+function statusBar() {
+  T('9:41', 24, 23, { s: 10, w: 700 });
+  g.fillStyle = K.ink;
+  for (let i = 0; i < 4; i++) { const h = 3 + i * 2.1; pathRR(282 + i * 3.4, 20 - h, 2, h, 1); g.fill(); }
+  g.save(); g.strokeStyle = K.ink;
+  g.lineWidth = 1.3; g.lineCap = 'round';
+  for (const r of [3.2, 5.8, 8.4]) { g.beginPath(); g.arc(306, 23.5, r, Math.PI * 1.16, Math.PI * 1.84); g.stroke(); }
+  circ(306, 23.5, 1.3, K.ink);
+  g.restore();
+  pathRR(320, 16.5, 14, 8, 2.5); g.strokeStyle = K.ink; g.lineWidth = 1.1; g.stroke();
+  pathRR(322, 18.5, 8, 4, 1); g.fillStyle = K.ink; g.fill();
+  pathRR(335, 18.7, 1.6, 3.6, 1); g.fillStyle = K.ink; g.fill();
+}
+function circleBtn(cx, cy, opt) {
+  opt = opt || {};
+  const r = opt.r || 16;
+  if (opt.solid) { circ(cx, cy, r, opt.bg || K.ink); }
+  else if (opt.fill) { circ(cx, cy, r, opt.fill); }
+  ic(opt.icon, cx, cy, opt.is || 18, opt.color || (opt.solid ? K.inv : K.ink));
+}
+function topBar(title, o) {
+  o = o || {};
+  const cy = 60, hasBack = o.back !== false;
+  if (hasBack) circleBtn(36, cy, { icon: 'back' });
+  const right = o.right;
+  let rightW = 0;
+  if (right === 'bell') { circleBtn(324, cy, { icon: 'bell' }); rightW = 40; }
+  else if (right === 'filter') { circleBtn(324, cy, { icon: 'filter' }); rightW = 40; }
+  else if (right === 'search') { circleBtn(324, cy, { icon: 'search' }); rightW = 40; }
+  else if (right === 'plus') { circleBtn(324, cy, { icon: 'plus', solid: true, r: 18, is: 18 }); rightW = 44; }
+  else if (right === 'spark') { circleBtn(324, cy, { icon: 'spark', fill: K.lime, r: 16 }); rightW = 40; }
+  else if (right === 'text') { T(o.rightText || '', 340, cy, { s: 12, w: 600, c: K.ink2, a: 'right', b: 'middle' }); rightW = TW(o.rightText || '', 600, 12) + 20; }
+  const maxW = 360 - (hasBack ? 76 : 20) - rightW - 12;
+  if (title != null) {
+    if (o.leftAlign) T(title, hasBack ? 76 : 20, cy, { s: 20, w: 700, b: 'middle', ls: -0.4, max: maxW });
+    else T(title, 180, cy, { s: 16, w: 600, a: 'center', b: 'middle', max: maxW });
+  }
+  return 94;
+}
+function bottomNav(active) {
+  const w = 204, x = (360 - w) / 2, y = 740 - 20 - 48, h = 48;
+  sh(32, 12); pathRR(x, y, w, h, 24);
+  g.fillStyle = 'rgba(255,255,255,0.92)'; g.fill(); shOff();
+  g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 1; g.stroke();
+  const items = [['home', 'Home'], ['act', 'Activity'], ['card', 'Cards'], ['user', 'Profile']];
+  items.forEach(([icon], i) => {
+    const cx = x + 12 + 18 + i * 48, cy = y + 24;
+    if (active === icon) {
+      circ(cx, cy, 19.5, K.ink);
+      g.save(); g.shadowColor = 'rgba(18,20,20,0.2)'; g.shadowBlur = 6 * S; g.shadowOffsetY = 2 * S;
+      circ(cx, cy, 19.5, K.ink); g.restore(); shOff();
+      ic(icon, cx, cy, 18, K.inv);
+    } else ic(icon, cx, cy, 18, K.ink2);
+  });
+}
+function btn(y, label, o) {
+  o = o || {};
+  const x = o.x == null ? 20 : o.x, w = o.w == null ? 320 : o.w, h = o.h || 48;
+  const v = o.v || 'primary';
+  if (v === 'link') { T(label, o.cx == null ? 180 : o.cx, y + 9, { s: 12, w: 600, c: o.c || K.ink2, a: 'center' }); return y + 18; }
+  if (v === 'primary' || v === 'danger') {
+    sh(12, 4, 'rgba(18,20,20,0.18)');
+    pathRR(x, y, w, h, h / 2); g.fillStyle = v === 'danger' ? K.neg : K.ink; g.fill(); shOff();
+    T(label, x + w / 2, y + h / 2 + 0.5, { s: 14, w: 600, c: K.inv, a: 'center', b: 'middle', max: w - 40 });
+  } else {
+    sh(32, 12); pathRR(x, y, w, h, h / 2); g.fillStyle = K.card; g.fill(); shOff();
+    T(label, x + w / 2, y + h / 2 + 0.5, { s: 14, w: 600, a: 'center', b: 'middle', max: w - 40 });
+  }
+  return y + h;
+}
+function cardIn(x, y, w, h) { box(x, y, w, h, 32, K.card, true); }
+function field(x, y, w, label, value, o) {
+  o = o || {};
+  if (label) T(label, x, y + 9, { s: 11, w: 600, c: o.err ? K.neg : K.ink2 });
+  const iy = y + 14, ih = 46;
+  box(x, iy, w, ih, 14, o.focus ? K.card : K.input, false);
+  if (o.focus) { pathRR(x, iy, w, ih, 14); g.strokeStyle = K.ink; g.lineWidth = 1.5; g.stroke(); }
+  if (o.err) { pathRR(x, iy, w, ih, 14); g.strokeStyle = K.neg; g.lineWidth = 1.5; g.stroke(); }
+  const tx = x + 14;
+  T(value, tx, iy + ih / 2 + 0.5, { s: 13, w: 500, b: 'middle', c: o.ph ? K.ink3 : K.ink, max: w - (o.icon ? 48 : 28) });
+  if (o.icon) ic(o.icon, x + w - 24, iy + ih / 2, 18, K.ink3);
+  if (o.caret) { const cw = TW(value, 500, 13); g.fillStyle = K.ink; g.fillRect(tx + cw + 2, iy + 14, 1.5, 18); }
+  let end = iy + ih;
+  if (o.err && o.errText) { T(o.errText, x, end + 14, { s: 11, w: 500, c: K.neg }); end += 20; }
+  else if (o.hint) { T(o.hint, x, end + 14, { s: 11, w: 500, c: K.ink3 }); end += 20; }
+  return end;
+}
+function avatar(cx, cy, d, txt, o) {
+  o = o || {};
+  const ring = o.ring == null ? 2 : o.ring;
+  if (ring) circ(cx, cy, d / 2 + ring, K.card);
+  circ(cx, cy, d / 2, o.bg || K.ink);
+  T(txt, cx, cy + 0.5, { s: Math.round(d * 0.33), w: 700, c: K.inv, a: 'center', b: 'middle' });
+}
+function tagPill(x, y, str, v, o) {
+  o = o || {};
+  const fs = 10, pad = 10, h = 22;
+  const w = TW(str, 700, fs) + pad * 2;
+  const map = {
+    dark: [K.ink, K.inv], mint: [K.mintBg, K.pos], peri: [K.periBg, K.peri],
+    red: [K.redSoft, K.neg], amber: [K.amberSoft, K.warn], lime: [K.lime, K.ink],
+    ghost: ['rgba(255,255,255,0.8)', K.ink2]
+  };
+  const [bg, fg] = map[v || 'dark'];
+  pathRR(x, y, w, h, h / 2); g.fillStyle = bg; g.fill();
+  T(str, x + w / 2, y + h / 2 + 0.5, { s: fs, w: 700, c: fg, a: 'center', b: 'middle' });
+  return w;
+}
+function rowTile(x, y, w, o) {
+  o = o || {};
+  const h = o.h || 60;
+  box(x, y, w, h, 18, K.card, true);
+  let tx = x + 14;
+  if (o.icon) {
+    const iv = o.iv || 'dark';
+    const bg = iv === 'mint' ? K.mintBg : iv === 'peri' ? K.periBg : K.ink;
+    circ(x + 14 + 18, y + h / 2, 18, bg);
+    if (o.icon.length <= 2) T(o.icon, x + 32, y + h / 2 + 0.5, { s: 12, w: 700, c: iv === 'dark' ? K.teal : iv === 'mint' ? K.pos : K.peri, a: 'center', b: 'middle' });
+    else ic(o.icon, x + 32, y + h / 2, 18, iv === 'dark' ? K.teal : iv === 'mint' ? K.pos : iv === 'peri' ? K.peri : K.ink);
+    tx = x + 62;
+  }
+  let rx = x + w - 14;
+  if (o.sw != null) { toggle(rx - 40, y + h / 2 - 12, o.sw); rx -= 52; }
+  if (o.chev) { ic('chev', rx - 6, y + h / 2, 16, K.ink3); rx -= 18; }
+  if (o.tag) { const tw = tagPill(0, 0, o.tag, o.tagV || 'mint'); tagPill(rx - tw, y + h / 2 - 11, o.tag, o.tagV || 'mint'); rx -= tw + 8; }
+  if (o.amount) T(o.amount, rx, y + h / 2 + 0.5, { s: 14, w: 700, a: 'right', b: 'middle', c: o.pos ? K.pos : K.neg });
+  if (o.title) T(o.title, tx, o.sub ? y + h / 2 - 5 : y + h / 2 + 0.5, { s: 14, w: 600, b: o.sub ? 'alphabetic' : 'middle', max: rx - tx - 8 });
+  if (o.sub) T(o.sub, tx, y + h / 2 + 16, { s: 11, w: 500, c: o.subC || K.ink3, max: rx - tx - 8 });
+  return y + h;
+}
+function sectionHead(y, title, link) {
+  T(title, 24, y + 15, { s: 14, w: 600 });
+  if (link) T(link, 336, y + 15, { s: 12, w: 500, c: K.ink2, a: 'right' });
+  return y + 31;
+}
+function chipsRow(y, items, activeIdx, x, maxW) {
+  x = x == null ? 20 : x; maxW = maxW || 320;
+  let cx = x; const rowH = 32;
+  for (let i = 0; i < items.length; i++) {
+    const w = TW(items[i], 600, 12) + 28;
+    if (cx + w > x + maxW && cx > x) break;
+    const on = i === activeIdx;
+    if (on) { sh(12, 4, 'rgba(18,20,20,0.14)'); pathRR(cx, y, w, rowH, 16); g.fillStyle = K.ink; g.fill(); shOff(); }
+    else { sh(24, 8); pathRR(cx, y, w, rowH, 16); g.fillStyle = K.card; g.fill(); shOff(); }
+    T(items[i], cx + w / 2, y + rowH / 2 + 0.5, { s: 12, w: 600, c: on ? K.inv : K.ink2, a: 'center', b: 'middle' });
+    cx += w + 8;
+  }
+  return y + rowH;
+}
+function dayLabel(y, str) {
+  T(str, 180, y + 11, { s: 11, w: 500, c: K.ink2, a: 'center' });
+  return y + 24;
+}
+function kv(x, y, w, pairs, o) {
+  o = o || {};
+  let yy = y;
+  pairs.forEach(([k, v, vc], i) => {
+    if (i > 0) line(x, yy, x + w, yy, K.div, 1);
+    T(k, x + 2, yy + 26, { s: 13, w: 500, c: K.ink2 });
+    T(v, x + w - 2, yy + 26, { s: 13, w: 600, a: 'right', c: vc || K.ink, max: w * 0.6 });
+    yy += 41;
+  });
+  return yy;
+}
+function simPill(y, cx) {
+  cx = cx == null ? 180 : cx;
+  const label = 'Simulated environment — not real money';
+  const w = TW(label, 600, 11) + 40;
+  const x = cx - w / 2;
+  pathRR(x, y, w, 26, 13); g.fillStyle = K.softWhite; g.fill();
+  circ(x + 14, y + 13, 4, K.lime);
+  g.strokeStyle = 'rgba(18,20,20,.25)'; g.lineWidth = 1; g.beginPath(); g.arc(x + 14, y + 13, 4, 0, 7); g.stroke();
+  T(label, x + 24, y + 13.5, { s: 11, w: 600, c: K.ink2, b: 'middle' });
+  return y + 26;
+}
+function heroShell(x, y, w, innerH, inner) {
+  const h = innerH + 12;
+  box(x, y, w, h, 28, K.card, true);
+  const ix = x + 6, iy = y + 6, iw = w - 12;
+  pathRR(ix, iy, iw, innerH, 24); g.fillStyle = K.lime; g.fill();
+  inner(ix, iy, iw, innerH);
+  return y + h;
+}
+function pinDots(cx, y, filled, total) {
+  total = total || 4;
+  const d = 14, gap = 14, tw = total * d + (total - 1) * gap;
+  let x = cx - tw / 2;
+  for (let i = 0; i < total; i++) {
+    if (i < filled) circ(x + d / 2, y, d / 2, K.ink);
+    else circ(x + d / 2, y, d / 2, 'rgba(18,20,20,0.15)');
+    x += d + gap;
+  }
+}
+function keypad(y, o) {
+  o = o || {};
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
+  const cols = [60, 180, 300], rowH = 46;
+  keys.forEach((k, i) => {
+    const cx = cols[i % 3], cy = y + Math.floor(i / 3) * rowH + rowH / 2;
+    T(k, cx, cy + 0.5, { s: 20, w: 600, a: 'center', b: 'middle', c: k === '.' ? K.ink3 : K.ink });
+  });
+  return y + rowH * 4;
+}
+function otpCells(x, y, w, vals, activeIdx) {
+  const gap = 8, n = 6, cw = (w - gap * (n - 1)) / n, h = 48;
+  for (let i = 0; i < n; i++) {
+    const cx = x + i * (cw + gap), on = i === activeIdx;
+    box(cx, y, cw, h, 14, on ? K.card : K.input, false);
+    if (on) { pathRR(cx, y, cw, h, 14); g.strokeStyle = K.ink; g.lineWidth = 1.5; g.stroke(); }
+    const v = vals[i];
+    if (v) T(v, cx + cw / 2, y + h / 2 + 0.5, { s: 18, w: 800, a: 'center', b: 'middle' });
+    if (on) { g.fillStyle = K.ink; g.fillRect(cx + cw / 2 - 1, y + h / 2 - 10, 2, 20); }
+  }
+  return y + h;
+}
+function okBadge(cx, cy, v) {
+  v = v || 'ok';
+  const fill = v === 'ok' ? K.lime : v === 'fail' ? K.redSoft : K.amberSoft;
+  const fg = v === 'ok' ? K.ink : v === 'fail' ? K.neg : K.warn;
+  circ(cx, cy, 46, K.card);
+  circ(cx, cy, 38, fill);
+  if (v === 'ok') ic('ok', cx, cy, 34, K.ink, 2.6);
+  else if (v === 'fail') ic('x', cx, cy, 30, K.neg, 2.4);
+  else ic('clock', cx, cy, 30, K.warn, 2.2);
+}
+function toggle(x, y, on) {
+  const w = 40, h = 24;
+  pathRR(x, y, w, h, 12);
+  g.fillStyle = on ? K.ink : 'rgba(18,20,20,0.15)'; g.fill();
+  circ(on ? x + w - 12 : x + 12, y + 12, 9, on ? K.lime : K.card);
+}
+function sheetTop(y) {
+  sh(32, -8); pathRR(0, y, 360, 740 - y, 32);
+  g.fillStyle = K.card; g.fill(); shOff();
+}
+function scanBox(x, y, w, h) {
+  pathRR(x, y, w, h, 24); g.fillStyle = K.ink; g.fill();
+  const s = 190, fx0 = x + (w - s) / 2, fy0 = y + (h - s) / 2;
+  pathRR(fx0, fy0, s, s, 24); g.strokeStyle = K.lime; g.lineWidth = 3; g.stroke();
+  const sy = y + h * 0.4;
+  g.save(); g.shadowColor = K.lime; g.shadowBlur = 14 * S;
+  line(x + 55, sy, x + w - 55, sy, K.lime, 3); g.restore(); shOff();
+  // corner ticks
+  g.strokeStyle = K.lime; g.lineWidth = 3; g.lineCap = 'round';
+  const t = 26;
+  g.beginPath();
+  g.moveTo(fx0, fy0 + t); g.lineTo(fx0, fy0); g.lineTo(fx0 + t, fy0);
+  g.moveTo(fx0 + s - t, fy0); g.lineTo(fx0 + s, fy0); g.lineTo(fx0 + s, fy0 + t);
+  g.moveTo(fx0 + s, fy0 + s - t); g.lineTo(fx0 + s, fy0 + s); g.lineTo(fx0 + s - t, fy0 + s);
+  g.moveTo(fx0 + t, fy0 + s); g.lineTo(fx0, fy0 + s); g.lineTo(fx0, fy0 + s - t);
+  g.stroke();
+}
+function vcard(x, y, w, h) {
+  g.save();
+  pathRR(x, y, w, h, 24); g.clip();
+  g.fillStyle = K.ink; g.fillRect(x, y, w, h);
+  g.globalAlpha = 0.92; circ(x + w - 30, y - 24, 66, K.lime); g.globalAlpha = 1;
+  T('VIRTUAL DEBIT CARD', x + 18, y + 30, { s: 9, w: 700, c: 'rgba(255,255,255,0.6)', ls: 1.4 });
+  T('••••  ••••  ••••  2872', x + 18, y + h / 2 + 6, { s: 16, w: 600, c: K.inv, ls: 1.6 });
+  T('AIMAL SHAH', x + 18, y + h - 20, { s: 12, w: 700, c: K.inv, ls: 0.8 });
+  T('PKR', x + w - 18, y + h - 20, { s: 10, w: 600, c: 'rgba(255,255,255,0.65)', a: 'right' });
+  g.restore();
+}
+function qr(x, y, size, seed) {
+  seed = seed || 'mintvolt-9084';
+  pathRR(x, y, size, size, 14); g.fillStyle = K.card; g.fill();
+  const N = 21, pad = 12, s = (size - pad * 2) / N;
+  let hsh = 2166136261;
+  for (let i = 0; i < seed.length; i++) { hsh ^= seed.charCodeAt(i); hsh = Math.imul(hsh, 16777619); }
+  const rnd = () => { hsh ^= hsh << 13; hsh >>>= 0; hsh ^= hsh >>> 17; hsh ^= hsh << 5; hsh >>>= 0; return hsh / 4294967296; };
+  const inFinder = (r, c) => (r < 8 && c < 8) || (r < 8 && c > N - 9) || (r > N - 9 && c < 8);
+  g.fillStyle = K.ink;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (inFinder(r, c)) continue;
+    if ((r === 6 || c === 6) ? (r + c) % 2 === 0 : rnd() > 0.52)
+      g.fillRect(x + pad + c * s, y + pad + r * s, s + 0.4, s + 0.4);
+  }
+  const finder = (fr, fc) => {
+    const fx0 = x + pad + fc * s, fy0 = y + pad + fr * s;
+    g.fillStyle = K.ink; g.fillRect(fx0, fy0, s * 7, s * 7);
+    g.fillStyle = K.card; g.fillRect(fx0 + s, fy0 + s, s * 5, s * 5);
+    g.fillStyle = K.ink; g.fillRect(fx0 + s * 2, fy0 + s * 2, s * 3, s * 3);
+  };
+  finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+}
+function bubble(x, y, w, text, who, o) {
+  o = o || {};
+  const s = 13, lh = 19, padX = 14, padY = 11;
+  g.font = F(500, s);
+  const words = String(text).split(' ');
+  const maxW = w - padX * 2;
+  let lines = [''], yy0 = y;
+  for (const wd of words) {
+    const t = lines[lines.length - 1] ? lines[lines.length - 1] + ' ' + wd : wd;
+    if (TW(t, 500, s) > maxW && lines[lines.length - 1]) lines.push(wd);
+    else lines[lines.length - 1] = t;
+  }
+  const h = lines.length * lh + padY * 2;
+  const bx = who === 'u' ? x + w : x;
+  const r = 18;
+  if (who === 'u') {
+    sh(24, 8); pathRR(bx - w, y, w, h, r); g.fillStyle = K.ink; g.fill(); shOff();
+    pathRR(bx - w, y + h - 10, 16, 10, 6); g.fillStyle = K.ink; g.fill();
+    g.fillStyle = K.ink; g.beginPath(); g.moveTo(bx - 12, y + h - 10); g.lineTo(bx, y + h - 10); g.lineTo(bx, y + h); g.closePath(); g.fill();
+    lines.forEach((ln, i) => T(ln, bx - padX, y + padY + 12 + i * lh, { s, w: 500, c: K.inv, a: 'right' }));
+  } else {
+    sh(24, 8); pathRR(bx, y, w, h, r); g.fillStyle = K.card; g.fill(); shOff();
+    g.fillStyle = K.card; g.beginPath(); g.moveTo(bx, y + h - 10); g.lineTo(bx + 14, y + h - 10); g.lineTo(bx, y + h); g.closePath(); g.fill();
+    lines.forEach((ln, i) => T(ln, bx + padX, y + padY + 12 + i * lh, { s, w: 500 }));
+  }
+  return { h, y: y + h };
+}
+function askBar() {
+  const x = 14, y = 740 - 16 - 48, w = 332, h = 48;
+  sh(32, 12); pathRR(x, y, w, h, 24); g.fillStyle = K.card; g.fill(); shOff();
+  T('Ask anything…', x + 18, y + h / 2, { s: 13, w: 500, c: K.ink3, b: 'middle' });
+  circ(x + w - 6 - 18, y + h / 2, 18, K.ink);
+  ic('send', x + w - 6 - 18, y + h / 2, 17, K.inv);
+}
+function emptyIcon(cx, cy, icon) {
+  circ(cx, cy, 36, K.card);
+  sh(24, 8); circ(cx, cy, 36, K.card); shOff();
+  ic(icon, cx, cy, 30, K.ink2, 1.8);
+}
+function progress(y, pct, x, w) {
+  x = x == null ? 20 : x; w = w || 320;
+  pathRR(x, y, w, 7, 8); g.fillStyle = 'rgba(18,20,20,0.12)'; g.fill();
+  pathRR(x, y, Math.max(8, w * pct), 7, 8); g.fillStyle = K.ink; g.fill();
+}
+function optCard(x, y, w, o) {
+  o = o || {};
+  const h = o.h || 64;
+  box(x, y, w, h, 18, K.card, true);
+  if (o.sel) { pathRR(x, y, w, h, 18); g.strokeStyle = K.ink; g.lineWidth = 2; g.stroke(); }
+  const iv = o.iv || 'dark';
+  const bg = iv === 'mint' ? K.mintBg : iv === 'peri' ? K.periBg : K.ink;
+  circ(x + 14 + 18, y + h / 2, 18, bg);
+  if (o.icon) {
+    if (o.icon.length <= 2) T(o.icon, x + 32, y + h / 2 + 0.5, { s: 12, w: 700, c: iv === 'dark' ? K.teal : iv === 'mint' ? K.pos : K.peri, a: 'center', b: 'middle' });
+    else ic(o.icon, x + 32, y + h / 2, 18, iv === 'dark' ? K.teal : iv === 'mint' ? K.pos : K.peri);
+  }
+  T(o.title, x + 62, o.sub ? y + h / 2 - 4 : y + h / 2 + 0.5, { s: 14, w: 600, b: o.sub ? 'alphabetic' : 'middle', max: w - 110 });
+  if (o.sub) T(o.sub, x + 62, y + h / 2 + 16, { s: 11, w: 500, c: K.ink3, max: w - 110 });
+  if (o.sel) { circ(x + w - 26, y + h / 2, 10, K.card); g.strokeStyle = K.ink; g.lineWidth = 1.6; g.beginPath(); g.arc(x + w - 26, y + h / 2, 10, 0, 7); g.stroke(); circ(x + w - 26, y + h / 2, 5.5, K.ink); }
+  else if (o.chev !== false) ic('chev', x + w - 22, y + h / 2, 16, K.ink3);
+  return y + h;
+}
+function ghostBackdrop() {
+  // faint content behind a modal sheet
+  g.save(); g.globalAlpha = 0.5;
+  for (let i = 0; i < 3; i++) rowTile(20, 100 + i * 70, 320, { icon: 'EN', title: 'Eva Novak', sub: 'Received · Today', amount: '+Rs 5,710', pos: true });
+  g.restore();
+}
+function scrimAll(y) { g.fillStyle = K.scrim; g.fillRect(0, y || 0, 360, 740 - (y || 0)); }
+
+/* ============================================================
+   ACTS (bands) — screen inventory §7, contiguous runs
+   ============================================================ */
+const BANDS = [
+  { r:'I',   t:'Launch & onboarding',                    from:1,  to:3,  d:'Cold start · value prop · entry points' },
+  { r:'II',  t:'Account creation & transaction PIN',      from:4,  to:7,  d:'Registration · OTP verify · PIN setup · FR-AUTH-01…08' },
+  { r:'III', t:'Home & send money',                      from:8,  to:12, d:'Dashboard · P2P transfer end-to-end · FR-TRF-*' },
+  { r:'IV',  t:'Add money & scan to pay',                from:13, to:14, d:'Funding sources · camera capture · FR-DEP-01, FR-QR-02' },
+  { r:'V',   t:'Activity & receipts',                    from:15, to:16, d:'History list · detail · FR-TXN-01…07' },
+  { r:'VI',  t:'Cards & profile hub',                    from:17, to:18, d:'Virtual card · account hub · FR-CRD-01, FR-WAL-06' },
+  { r:'VII', t:'Biometrics & AI assistant',              from:19, to:20, d:'Fast unlock · conversational shortcuts' },
+  { r:'VIII',t:'Recovery & payment authorisation',       from:21, to:26, d:'Password reset · OTP · PIN confirm · payment sheet' },
+  { r:'IX',  t:'Failure branch & withdrawals',           from:27, to:30, d:'Error receipts · cash-out flow · FR-WDR-*' },
+  { r:'X',   t:'Add money completion & receive',         from:31, to:33, d:'Amount → result · inbound QR · FR-QR-01' },
+  { r:'XI',  t:'Notifications & search',                 from:34, to:35, d:'In-app feed · filter/search sheet · FR-TXN-03/04' },
+  { r:'XII', t:'Card management',                        from:36, to:38, d:'Details · issuance · freeze confirm · FR-CRD-03' },
+  { r:'XIII',t:'Profile management',                     from:39, to:44, d:'Personal data · linked banks · security · credentials' },
+  { r:'XIV', t:'Verification, support & system states',  from:45, to:47, d:'KYC status · help desk · empty/error/offline shells' }
+];
+
+/* ---------- small composition helpers ---------- */
+function dots(cx, y, active) {
+  const ws = [22, 7, 7];
+  let total = ws.reduce((a, b) => a + b, 0) + 12, x = cx - total / 2;
+  ws.forEach((w, i) => {
+    if (i === active) { pathRR(x, y - 3.5, w, 7, 3.5); g.fillStyle = K.ink; g.fill(); }
+    else circ(x + w / 2, y, 3.5, 'rgba(18,20,20,0.2)');
+    x += w + 6;
+  });
+}
+function wrapC(cx, y, maxW, lh, str, o) {
+  o = o || {};
+  const words = String(str).split(' ');
+  const lines = [''];
+  for (const wd of words) {
+    const t = lines[lines.length - 1] ? lines[lines.length - 1] + ' ' + wd : wd;
+    if (TW(t, o.w || 500, o.s || 13) > maxW && lines[lines.length - 1]) lines.push(wd);
+    else lines[lines.length - 1] = t;
+  }
+  lines.forEach((ln, i) => T(ln, cx, y + i * lh, Object.assign({}, o, { a: 'center' })));
+  return y + lines.length * lh;
+}
+function hintCenter(y, plain, strong) {
+  const w1 = TW(plain, 500, 13), w2 = strong ? TW(strong, 700, 13) : 0;
+  const x = 180 - (w1 + (strong ? 6 : 0) + w2) / 2;
+  T(plain, x, y, { s: 13, w: 500, c: K.ink2 });
+  if (strong) T(strong, x + w1 + 6, y, { s: 13, w: 700, c: K.ink });
+}
+function profileList(y, items) {
+  const x = 20, w = 320, rh = 56, h = items.length * rh;
+  box(x, y, w, h, 18, K.card, true);
+  items.forEach(([label, danger, right], i) => {
+    const yy = y + i * rh;
+    if (i > 0) line(x + 16, yy, x + w - 16, yy, K.div, 1);
+    T(label, x + 16, yy + rh / 2 + 0.5, { s: 14, w: 600, c: danger ? K.neg : K.ink, b: 'middle', max: w - 90 });
+    if (right) T(right, x + w - 34, yy + rh / 2 + 0.5, { s: 12, w: 600, c: K.ink3, a: 'right', b: 'middle' });
+    ic('chev', x + w - 18, yy + rh / 2, 16, K.ink3);
+  });
+  return y + h;
+}
+
+/* ============================================================
+   SCREENS 01–24
+   ============================================================ */
+const SCREENS = [
+{ n:1, id:'APP-001', title:'Splash', purpose:'Cold-start brand frame while config, session bootstrap and the first balance read resolve (target: interactive < 3 s).',
+  refs:['NFR-PERF-04','FR-WAL-03'], states:['loading'], note:'→ 02 Onboarding',
+  draw(){
+    box(144,236,72,72,24,K.ink,true); circ(180,272,17,K.lime);
+    T('MintVolt Wallet',180,356,{s:24,w:800,a:'center',ls:-0.8});
+    dots(180,388,0);
+    T('Preparing your wallet…',180,424,{s:12,w:500,c:K.ink2,a:'center'});
+    simPill(686);
+  }},
+{ n:2, id:'APP-002', title:'Onboarding', purpose:'Explain the three jobs of the wallet (send · receive · track) before any account exists; skippable.',
+  refs:['FR-DSCL-01'], states:[], note:'→ 03 Welcome',
+  draw(){
+    heroShell(20,132,320,140,(ix,iy,iw)=>{
+      T('PKR',180,iy+64,{s:36,w:800,a:'center',ls:-1});
+      T('Manage a wallet',180,iy+96,{s:11,w:600,a:'center',c:'rgba(18,20,20,0.85)'});
+      progress(iy+112,0.68,ix+40,iw-80);
+    });
+    T('Send, receive and',180,336,{s:24,w:800,a:'center',ls:-0.7});
+    T('track activity',180,366,{s:24,w:800,a:'center',ls:-0.7});
+    wrapC(180,402,260,20,'Your wallet, payments and transaction records in one place.',{s:13,w:500,c:K.ink2});
+    dots(180,462,1);
+    btn(640,'Continue');
+    T('Skip',180,706,{s:12,w:600,c:K.ink2,a:'center'});
+  }},
+{ n:3, id:'APP-003', title:'Welcome', purpose:'Single decision point for returning vs. new users; the two entry doors of the auth act.',
+  refs:['FR-AUTH-01','FR-AUTH-02'], states:[], note:'→ 04 Sign in · → 05 Registration',
+  draw(){
+    box(152,196,56,56,20,K.ink,true); circ(180,224,13,K.lime);
+    T('Welcome to MintVolt Wallet',180,316,{s:24,w:800,a:'center',ls:-0.7,max:310});
+    wrapC(180,352,260,20,'A digital wallet for sending, receiving and managing PKR.',{s:13,w:500,c:K.ink2});
+    btn(610,'Sign in');
+    btn(668,'Create account',{v:'secondary'});
+  }},
+{ n:4, id:'AUTH-001', title:'Sign in', purpose:'Email + password session issue (access + refresh). Uniform error copy — never reveals whether an account exists.',
+  refs:['FR-AUTH-02','FR-AUTH-12','NFR-SEC-03'], states:['loading','error','offline'], note:'→ 08 Home · 05 Create · 21 Forgot',
+  draw(){
+    topBar('Sign in');
+    T('Welcome back, Aimal.',20,117,{s:20,w:700,ls:-0.4});
+    cardIn(20,140,320,258);
+    field(36,160,288,'Email or phone number','aimal@example.com');
+    field(36,234,288,'Password','••••••••••••',{secure:true});
+    T('Forgot password?',324,316,{s:12,w:600,c:K.ink2,a:'right'});
+    btn(330,'Sign in',{x:36,w:288});
+    hintCenter(424,'New here?','Create account');
+  }},
+{ n:5, id:'AUTH-002', title:'Registration', purpose:'Create account from name + email + phone; email and phone each unique, wallet is not created until OTP passes.',
+  refs:['FR-AUTH-01','FR-AUTH-11'], states:['loading','error','offline'], note:'→ 06 OTP verification',
+  draw(){
+    topBar('Create account');
+    cardIn(20,104,320,458);
+    const F_=(y,l,v)=>field(36,y,288,l,v);
+    F_(124,'Full name','Aimal Shah');
+    F_(198,'Email','aimal@example.com');
+    F_(272,'Phone number','+92 3•• •••••••');
+    F_(346,'Password','••••••••••••');
+    F_(420,'Confirm password','••••••••••••');
+    btn(494,'Create account',{x:36,w:288});
+  }},
+{ n:6, id:'AUTH-003', title:'OTP verification', purpose:'Phone OTP gates wallet activation: 6 digits, 5-minute expiry, 5 attempts, resend cooldown.',
+  refs:['FR-AUTH-03','FR-AUTH-12'], states:['loading','error'], note:'→ 07 Create transaction PIN',
+  draw(){
+    topBar('Verify phone');
+    T('Enter the code',20,117,{s:20,w:700,ls:-0.4});
+    wrap('We sent a 6-digit code to +92 3•• ••• ••91.',20,145,300,20,{s:13,w:500,c:K.ink2});
+    cardIn(20,197,320,177);
+    otpCells(36,217,288,['4','8','2','','',''],3);
+    T('Resend code in 00:42',180,290,{s:12,w:600,c:K.ink2,a:'center'});
+    btn(306,'Verify',{x:36,w:288});
+  }},
+{ n:7, id:'AUTH-006', title:'Create transaction PIN', purpose:'4-digit PIN created at onboarding; hashed in a separate salt+domain from the password. Required before any money move.',
+  refs:['FR-AUTH-08','NFR-SEC-01'], states:['loading','error'], note:'→ 08 Home Dashboard',
+  draw(){
+    topBar('Transaction PIN');
+    T('Create your PIN',180,124,{s:20,w:700,a:'center',ls:-0.4});
+    wrapC(180,152,260,18,'You will use it to authorize payments.',{s:13,w:500,c:K.ink2});
+    sheetTop(270);
+    pinDots(180,318,3,4);
+    keypad(366);
+    btn(656,'Continue');
+  }},
+{ n:8, id:'WAL-001', title:'Home dashboard', purpose:'Balance from the ledger (never a stored column), pending hold, four primary actions, recent activity and the persistent simulation disclosure.',
+  refs:['FR-WAL-03','FR-WAL-04','FR-DSCL-01','FR-DSCL-02'], states:['loading','empty','error','offline'], note:'→ 09 Send · 13 Add · 28 Withdraw · 14 Scan',
+  draw(){
+    avatar(38,60,36,'AS'); T('Hi, Aimal!',66,60,{s:15,w:600,b:'middle'});
+    circleBtn(324,60,{icon:'bell'});
+    simPill(84);
+    box(20,120,320,172,28,K.card,true);
+    pathRR(26,126,308,104,24); g.fillStyle = K.lime; g.fill();
+    T('PKR · Active',42,150,{s:12,w:700});
+    ic('eye',318,150,18,K.ink);
+    T('Rs 84,250.00',180,190,{s:34,w:800,a:'center',ls:-1});
+    T('Pending: Rs 1,200.00',180,208,{s:11,w:600,a:'center',c:'rgba(18,20,20,0.85)'});
+    const cols=[64.5,141.5,218.5,295.5];
+    [['send','Send'],['plus','Add Money'],['down','Withdraw'],['qr','Scan QR']].forEach(([icon,label],i)=>{
+      if(i>0) line(26+77*i,240,26+77*i,276,K.divS,1);
+      ic(icon,cols[i],248,20,K.ink);
+      T(label,cols[i],272,{s:10,w:600,c:K.ink2,a:'center'});
+    });
+    sectionHead(306,'Recent activity','See all');
+    rowTile(20,344,320,{icon:'EN',iv:'mint',title:'Eva Novak',sub:'Received · Today',amount:'+Rs 5,710',pos:true});
+    rowTile(20,414,320,{icon:'MG',title:'Megogo',sub:'Paid · Yesterday',amount:'-Rs 847'});
+    bottomNav('home');
+  }},
+{ n:9, id:'PAY-001', title:'Send · recipient', purpose:'Resolve a phone number or wallet reference to a recipient preview (name + masked wallet ID) BEFORE anything is committed.',
+  refs:['FR-TRF-01','FR-TRF-02'], states:['loading','empty','error','offline'], note:'→ 10 Amount',
+  draw(){
+    topBar('Send money');
+    cardIn(20,104,320,162);
+    field(36,124,288,'Phone number or wallet ID','+92 3•• •••••••');
+    btn(198,'Find recipient',{x:36,w:288});
+    sectionHead(288,'Recent recipients');
+    rowTile(20,326,320,{icon:'EN',iv:'peri',title:'Eva Novak',sub:'Wallet ID ••• 9084'});
+    rowTile(20,396,320,{icon:'HJ',iv:'mint',title:'Henrik Jansen',sub:'Wallet ID ••• 3391'});
+  }},
+{ n:10, id:'PAY-003', title:'Send · amount', purpose:'Amount entry against available balance with a note; keypad-driven, whole PKR by default, integer paisa under the hood.',
+  refs:['FR-TRF-06','FR-FIN-03','NFR-SEC-06'], states:['loading','error'], note:'→ 11 Review',
+  draw(){
+    topBar('Send');
+    sheetTop(90);
+    circ(54,130,18,K.periBg); T('EN',54,130.5,{s:12,w:700,c:K.peri,a:'center',b:'middle'});
+    T('Eva Novak',80,125,{s:14,w:600}); T('Wallet ID ••• 9084',80,144,{s:11,w:500,c:K.ink3});
+    T('Rs 2,500',180,218,{s:36,w:800,a:'center',ls:-1});
+    T('Available: Rs 84,250.00',180,240,{s:11,w:500,c:K.ink3,a:'center'});
+    field(20,262,320,'Note','Add a note',{ph:true});
+    keypad(350);
+    btn(566,'Review');
+  }},
+{ n:11, id:'PAY-004', title:'Transfer review', purpose:'The last stop before money moves: amount, parties, fee and total. Hands off to the PIN sheet — never executes directly.',
+  refs:['FR-TRF-02','FR-TRF-03','FR-TRF-09'], states:['loading','error','offline'], note:'→ 25 PIN sheet · 27 on failure',
+  draw(){
+    topBar('Review transfer');
+    heroShell(20,104,320,120,(ix,iy,iw,ih)=>{
+      T('You are sending',180,iy+27,{s:11,w:600,a:'center',c:'rgba(18,20,20,0.75)'});
+      T('Rs 2,500.00',180,iy+70,{s:36,w:800,a:'center',ls:-1});
+      T('to Eva Novak',180,iy+96,{s:11,w:600,a:'center',c:'rgba(18,20,20,0.85)'});
+    });
+    cardIn(20,250,320,225);
+    kv(36,270,288,[['From','Aimal Shah · Main'],['Fee','Rs 0.00'],['Total','Rs 2,500.00']]);
+    btn(407,'Confirm with PIN',{x:36,w:288});
+  }},
+{ n:12, id:'PAY-007', title:'Transfer result', purpose:'Success receipt with immutable reference, resulting balance context and the mandatory simulated-environment disclosure.',
+  refs:['FR-TRF-08','FR-TRF-09','FR-DSCL-02'], states:['error'], note:'↩ 08 Home · or → 16 details',
+  draw(){
+    okBadge(180,230,'ok');
+    T('Transfer successful',180,316,{s:24,w:800,a:'center',ls:-0.7,max:320});
+    T('Rs 2,500.00',180,368,{s:36,w:800,a:'center',ls:-1});
+    T('Ref: TXN-20261127-0042',180,392,{s:11,w:500,c:K.ink3,a:'center'});
+    simPill(424);
+    btn(610,'View receipt');
+    btn(668,'Done',{v:'secondary'});
+  }},
+{ n:13, id:'PAY-008', title:'Add money · method', purpose:'Choose the funding source: simulated bank account or simulated debit card — both resolve to mock providers (FR-SIM-01/03).',
+  refs:['FR-DEP-01','FR-SIM-01'], states:['loading','empty','error'], note:'→ 31 Amount',
+  draw(){
+    topBar('Add money');
+    T('Choose a method',20,117,{s:20,w:700,ls:-0.4});
+    optCard(20,145,320,{sel:true,icon:'bank',title:'Bank account',sub:'Instant · HBL •••• 4412'});
+    optCard(20,219,320,{iv:'peri',icon:'card',title:'Debit card',sub:'Add funds with your card'});
+    btn(310,'Continue');
+  }},
+{ n:14, id:'PAY-018', title:'Scan QR', purpose:'Camera capture of an opaque payment payload (no PII, no wallet numbers in the QR) resolved server-side before confirmation.',
+  refs:['FR-QR-02','FR-QR-05','FR-QR-03'], states:['loading','error','permission'], note:'→ 33 My QR · → 10 amount',
+  draw(){
+    topBar('Scan QR');
+    scanBox(20,104,320,300);
+    T('Point the camera at a MintVolt QR code.',180,431,{s:12,w:500,c:K.ink2,a:'center'});
+    btn(460,'My QR',{v:'secondary'});
+    T('Camera permission is requested only on tap.',180,530,{s:11,w:500,c:K.ink3,a:'center'});
+  }},
+{ n:15, id:'TXN-001', title:'Activity list', purpose:'Newest-first, cursor-paginated history with direction chips, day separators and per-item status (pending/success/failed).',
+  refs:['FR-TXN-01','FR-TXN-05','FR-TXN-06','FR-TXN-08'], states:['loading','empty','error','offline'], note:'→ 16 Details · 35 Filter',
+  draw(){
+    T('Activity',20,60,{s:20,w:700,b:'middle',ls:-0.4});
+    circleBtn(324,60,{icon:'filter'});
+    chipsRow(84,['All','Incoming','Outgoing'],0);
+    dayLabel(128,'Today');
+    rowTile(20,152,320,{icon:'EN',iv:'mint',title:'Eva Novak',sub:'Received',amount:'+Rs 5,710',pos:true});
+    rowTile(20,222,320,{icon:'HJ',iv:'peri',title:'Aimal → Henrik',sub:'Pending',amount:'-Rs 1,200'});
+    dayLabel(292,'Yesterday');
+    rowTile(20,316,320,{icon:'MG',title:'Megogo',sub:'Paid',amount:'-Rs 847'});
+    rowTile(20,386,320,{icon:'NK',title:'Nike',sub:'Paid',amount:'-Rs 329'});
+    bottomNav('act');
+  }},
+{ n:16, id:'TXN-003', title:'Transaction details', purpose:'Full single-transaction detail: reference, timestamp, parties, wallet and status, plus a shareable receipt.',
+  refs:['FR-TXN-02','FR-TXN-07','FR-TRF-09'], states:['loading','error','offline'], note:'→ 08 Home (receipt PDF)',
+  draw(){
+    topBar('Transaction');
+    heroShell(20,104,320,140,(ix,iy,iw)=>{
+      T('Received from Eva Novak',180,iy+27,{s:11,w:600,a:'center',c:'rgba(18,20,20,0.75)'});
+      T('+Rs 5,710',180,iy+72,{s:36,w:800,a:'center',ls:-1});
+      const label='Successful', tw=TW(label,700,10)+20;
+      tagPill(180-tw/2,iy+94,label,'mint');
+    });
+    cardIn(20,270,320,225);
+    kv(36,290,288,[['Reference','TXN-20261127-0038'],['Date','27 Nov 2026, 10:12'],['Wallet','Main · PKR']]);
+    btn(427,'Download receipt',{x:36,w:288});
+    simPill(505);
+  }},
+{ n:17, id:'CARD-001', title:'Cards overview', purpose:'Virtual debit card bound to the wallet (test data only) with freeze and online-payment controls.',
+  refs:['FR-CRD-01','FR-CRD-02','FR-CRD-03','FR-CRD-07'], states:['loading','empty','error'], note:'→ 36 Details · 37 Create · 38 Freeze',
+  draw(){
+    topBar('Cards',{back:false,leftAlign:true,right:'plus'});
+    vcard(20,104,320,170);
+    sectionHead(296,'Card controls');
+    rowTile(20,334,320,{title:'Freeze card',sub:'Active · declines new payments',sw:false});
+    rowTile(20,404,320,{title:'Online payments',sub:'Enabled · limit Rs 50,000/mo',sw:true});
+    bottomNav('card');
+  }},
+{ n:18, id:'PROF-001', title:'Profile overview', purpose:'Account hub: identity, verification state and the doorway to every settings act (personal, banks, security, help).',
+  refs:['FR-WAL-06','FR-AUTH-07'], states:['loading','error','offline'], note:'→ 39 · 41 · 42 · 45 · 46',
+  draw(){
+    topBar('Profile',{back:false});
+    avatar(180,140,82,'AS',{ring:4});
+    T('Aimal Shah',180,205,{s:20,w:700,a:'center',ls:-0.4});
+    T('Verified wallet · PKR',180,226,{s:12,w:500,c:K.ink2,a:'center'});
+    profileList(246,[['Personal information'],['Linked bank accounts'],['Security center'],['Help & support'],['Sign out',true]]);
+    bottomNav('user');
+  }},
+{ n:19, id:'AUTH-007', title:'Biometric setup', purpose:'Opt-in biometric unlock of the stored session. Explicitly never authorises money — PIN still required (FR-AUTH-08).',
+  refs:['FR-AUTH-10','FR-AUTH-08','NFR-SEC-03'], states:['permission','error'], note:'→ 08 Home · 26 at launch',
+  draw(){
+    circ(180,250,65,K.card); circ(180,250,55,K.lime);
+    ic('fp',180,250,52,K.ink,1.8);
+    T('Unlock with biometrics',180,352,{s:24,w:800,a:'center',ls:-0.7,max:310});
+    wrapC(180,390,280,20,'Use fingerprint or face unlock to open the app quickly. Payments still need your transaction PIN.',{s:13,w:500,c:K.ink2});
+    btn(640,'Enable biometrics');
+    T('Not now',180,706,{s:12,w:600,c:K.ink2,a:'center'});
+  }},
+{ n:20, id:'CHAT-001', title:'AI assistant', purpose:'Read-only conversational shortcuts over balance, activity and card state; every money intent still exits to review + PIN.',
+  refs:['FR-TXN-01','FR-WAL-03','FR-AUTH-08'], states:['loading','empty','error'], note:'↩ 08 Home (never executes money)',
+  draw(){
+    topBar('AI Assistant',{right:'spark'});
+    let y=104;
+    y=bubble(20,y,262,'Hi Aimal! I can help with your balance, spending and payments. What would you like to do?','a').y+10;
+    y=bubble(340,y,220,'How much did I spend this week?','u').y+10;
+    y=bubble(20,y,262,'You spent Rs 1,176 across 2 payments: Megogo (Rs 847) and Nike (Rs 329). Rs 1,200 to Henrik is still pending.','a').y+10;
+    y=bubble(340,y,220,'Send Rs 2,500 to Eva Novak','u').y+10;
+    y=bubble(20,y,262,'Ready to send Rs 2,500.00 to Eva Novak. Open the review screen to confirm with your PIN.','a').y+12;
+    chipsRow(y,['Show my balance','Recent activity'],-1);
+    chipsRow(y+40,['Freeze card','My QR code'],-1);
+    askBar();
+  }},
+{ n:21, id:'AUTH-004', title:'Forgot password', purpose:'First step of the reset journey: request a time-limited, single-use reset code for a registered email or phone.',
+  refs:['FR-AUTH-06','NFR-SEC-09'], states:['loading','error','offline'], note:'→ 23 Reset code',
+  draw(){
+    topBar('Forgot password');
+    T('Reset your password',20,117,{s:20,w:700,ls:-0.4});
+    wrap('Enter your registered email or phone and we will send a one-time reset code.',20,145,300,20,{s:13,w:500,c:K.ink2});
+    cardIn(20,197,320,162);
+    field(36,217,288,'Email or phone number','aimal@example.com');
+    btn(291,'Send reset code',{x:36,w:288});
+    T('Back to sign in',180,385,{s:12,w:600,c:K.ink2,a:'center'});
+  }},
+{ n:22, id:'AUTH-005', title:'Reset password', purpose:'Set a new password after the code checks out; Argon2id hash, previous passwords never reused, session stays logged out.',
+  refs:['FR-AUTH-06','FR-AUTH-11','NFR-SEC-01'], states:['loading','error'], note:'→ 04 Sign in',
+  draw(){
+    topBar('Reset password');
+    T('Choose a new password',20,117,{s:20,w:700,ls:-0.4});
+    wrap('Your new password must differ from the last three.',20,145,300,20,{s:13,w:500,c:K.ink2});
+    cardIn(20,197,320,250);
+    field(36,217,288,'New password','••••••••••••');
+    field(36,291,288,'Confirm password','••••••••••••');
+    T('Must be 12+ characters and include a number.',36,365,{s:11,w:500,c:K.ink3});
+    btn(379,'Reset password',{x:36,w:288});
+  }},
+{ n:23, id:'AUTH-003b', title:'Reset code (OTP)', purpose:'Verifies the reset token: same 6-cell OTP component, email channel, single-use and expiry-bound.',
+  refs:['FR-AUTH-06','FR-AUTH-03'], states:['loading','error'], note:'→ 22 Reset password',
+  draw(){
+    topBar('Verify reset code');
+    T('Enter the code',20,117,{s:20,w:700,ls:-0.4});
+    wrap('We emailed a 6-digit code to aimal@••••.com.',20,145,300,20,{s:13,w:500,c:K.ink2});
+    cardIn(20,197,320,176);
+    otpCells(36,217,288,['7','1','9','','',''],3);
+    T('Resend code in 00:42',180,290,{s:12,w:600,c:K.ink2,a:'center'});
+    btn(306,'Continue',{x:36,w:288});
+  }},
+{ n:24, id:'AUTH-006b', title:'Confirm PIN', purpose:'Second entry of the 4-digit PIN (compare-and-set). Mismatch clears the dots and restarts — no partial writes.',
+  refs:['FR-AUTH-08','NFR-SEC-01'], states:['loading','error'], note:'→ 08 Home Dashboard',
+  draw(){
+    topBar('Transaction PIN');
+    T('Confirm your PIN',180,124,{s:20,w:700,a:'center',ls:-0.4});
+    wrapC(180,152,260,18,'Re-enter the 4-digit PIN you just created.',{s:13,w:500,c:K.ink2});
+    sheetTop(270);
+    pinDots(180,318,4,4);
+    keypad(366);
+    btn(656,'Confirm');
+  }}
+];
+
+/* ============================================================
+   SCREENS 25–47
+   ============================================================ */
+SCREENS.push(
+{ n:25, id:'AUTH-008', title:'Enter PIN · payment auth', purpose:'The only gate in front of a money-moving call: 4-digit PIN sheet over a dimmed review, plus a biometric shortcut. Rate-limited, attempt-counted.',
+  refs:['FR-AUTH-08','FR-TRF-03','NFR-SEC-01','NFR-SEC-09'], states:['loading','error'], note:'from 11 · → 12 result / 27 fail',
+  draw(){
+    ghostBackdrop(); scrimAll(0);
+    sheetTop(250);
+    pathRR(160,266,40,4,2); g.fillStyle='rgba(18,20,20,0.12)'; g.fill();
+    T('Confirm payment',180,306,{s:16,w:700,a:'center'});
+    T('Rs 2,500.00',180,356,{s:36,w:800,a:'center',ls:-1});
+    T('to Eva Novak · Main wallet',180,378,{s:11,w:500,c:K.ink3,a:'center'});
+    pinDots(180,418,2,4);
+    keypad(448);
+    btn(648,'Authorize');
+    T('Use biometrics instead',180,724,{s:12,w:600,c:K.ink2,a:'center'});
+  }},
+{ n:26, id:'AUTH-009', title:'Biometric unlock', purpose:'Re-entry for a returning session: face/fingerprint against the stored refresh session. Attempt counter with PIN fallback.',
+  refs:['FR-AUTH-10','NFR-SEC-03'], states:['loading','error','permission'], note:'→ 08 Home · PIN fallback (25)',
+  draw(){
+    box(152,150,56,56,20,K.ink,true); circ(180,178,13,K.lime);
+    circ(180,300,65,K.card); circ(180,300,55,K.lime);
+    ic('fp',180,300,52,K.ink,1.8);
+    T('Unlock MintVolt',180,396,{s:24,w:800,a:'center',ls:-0.7});
+    wrapC(180,430,264,20,'Face or fingerprint to continue. Your session never leaves this device.',{s:13,w:500,c:K.ink2});
+    T('Attempt 1 of 5',180,492,{s:11,w:500,c:K.ink3,a:'center'});
+    btn(640,'Use biometric');
+    T('Use PIN instead',180,706,{s:12,w:600,c:K.ink2,a:'center'});
+  }},
+{ n:27, id:'PAY-007b', title:'Transfer result · failed', purpose:'Failure receipt: typed reason, assurance that no ledger entry was written, immutable reference, and a retry path back to amount entry.',
+  refs:['FR-TRF-06','FR-TRF-08','FR-TRF-10','FR-TRF-11'], states:['error','offline'], note:'→ 10 retry amount · ↩ 08 Home',
+  draw(){
+    okBadge(180,210,'fail');
+    T('Transfer failed',180,296,{s:24,w:800,a:'center',ls:-0.7});
+    T('Rs 2,500.00',180,348,{s:36,w:800,a:'center',c:K.neg,ls:-1});
+    T('Ref: TXN-20261127-0043',180,372,{s:11,w:500,c:K.ink3,a:'center'});
+    box(20,400,320,96,18,K.card,true);
+    ic('alert',50,436,20,K.neg);
+    T('Recipient wallet unavailable',76,432,{s:13,w:600});
+    wrap('Henrik’s wallet is suspended. No ledger entry was written — nothing left your balance.',76,454,244,17,{s:11,w:500,c:K.ink2});
+    btn(610,'Try again');
+    btn(668,'Back to Home',{v:'secondary'});
+  }},
+{ n:28, id:'PAY-011', title:'Withdraw · method', purpose:'Choose the cash-out destination: linked simulated bank account or refund-to-card. Both route to mock providers.',
+  refs:['FR-WDR-01','FR-SIM-01'], states:['loading','empty','error'], note:'→ 29 Amount',
+  draw(){
+    topBar('Withdraw');
+    T('Choose destination',20,117,{s:20,w:700,ls:-0.4});
+    optCard(20,145,320,{sel:true,icon:'bank',title:'Bank account',sub:'HBL •••• 4412 · arrives in 1 h'});
+    optCard(20,219,320,{iv:'peri',icon:'card',title:'Debit card',sub:'Refund to original card'});
+    btn(310,'Continue');
+  }},
+{ n:29, id:'PAY-012', title:'Withdraw · amount', purpose:'Amount against available balance with daily-limit awareness; backend re-validates balance before any debit (FR-WDR-02).',
+  refs:['FR-WDR-02','FR-WDR-04','FR-FIN-03'], states:['loading','error'], note:'→ 30 Review',
+  draw(){
+    topBar('Withdraw');
+    sheetTop(90);
+    circ(54,130,18,K.mintBg); ic('bank',54,130,18,K.pos);
+    T('HBL •••• 4412',80,125,{s:14,w:600}); T('Arrives within 1 hour',80,144,{s:11,w:500,c:K.ink3});
+    T('Rs 10,000',180,218,{s:36,w:800,a:'center',ls:-1});
+    T('Available: Rs 84,250.00 · Fee Rs 0.00',180,240,{s:11,w:500,c:K.ink3,a:'center'});
+    T('Daily limit remaining: Rs 40,000',180,266,{s:11,w:600,c:K.ink2,a:'center'});
+    field(20,286,320,'Note','Add a note',{ph:true});
+    keypad(370);
+    btn(586,'Review');
+  }},
+{ n:30, id:'PAY-013', title:'Withdraw · review', purpose:'Final confirmation of destination, fee, total and arrival time before the PIN sheet; the result screen reuses the PAY-007 success pattern.',
+  refs:['FR-WDR-01','FR-WDR-03','FR-TRF-03'], states:['loading','error','offline'], note:'→ 25 PIN sheet → result pattern',
+  draw(){
+    topBar('Review withdrawal');
+    heroShell(20,104,320,120,(ix,iy)=>{
+      T('You are withdrawing',180,iy+27,{s:11,w:600,a:'center',c:'rgba(18,20,20,0.75)'});
+      T('Rs 10,000.00',180,iy+70,{s:36,w:800,a:'center',ls:-1});
+      T('to HBL •••• 4412',180,iy+96,{s:11,w:600,a:'center',c:'rgba(18,20,20,0.85)'});
+    });
+    cardIn(20,250,320,266);
+    kv(36,270,288,[['To','HBL •••• 4412'],['Fee','Rs 0.00'],['Total','Rs 10,000.00'],['Arrives','Within 1 hour']]);
+    btn(448,'Confirm with PIN',{x:36,w:288});
+    T('Result reuses the success pattern (12) after PIN.',180,544,{s:11,w:500,c:K.ink3,a:'center'});
+  }},
+{ n:31, id:'PAY-009', title:'Add money · amount', purpose:'Deposit amount with quick-pick chips and fee clarity; provider approval is asynchronous (pending → success/failed).',
+  refs:['FR-DEP-01','FR-DEP-04','FR-DEP-06'], states:['loading','error'], note:'→ 32 Confirm/result',
+  draw(){
+    topBar('Add money');
+    sheetTop(90);
+    circ(54,130,18,K.mintBg); ic('bank',54,130,18,K.pos);
+    T('HBL •••• 4412',80,125,{s:14,w:600}); T('Instant · fee Rs 0.00',80,144,{s:11,w:500,c:K.ink3});
+    T('Rs 5,000',180,218,{s:36,w:800,a:'center',ls:-1});
+    T('Daily deposit remaining: Rs 95,000',180,240,{s:11,w:500,c:K.ink3,a:'center'});
+    chipsRow(262,['1,000','5,000','10,000'],1,75);
+    keypad(350);
+    btn(566,'Review');
+  }},
+{ n:32, id:'PAY-010', title:'Add money · result', purpose:'Deposit confirmation with reference, source and fee. Disclosure pill is mandatory on every receipt (FR-DSCL-02).',
+  refs:['FR-DEP-02','FR-DEP-06','FR-DSCL-02'], states:['error','offline'], note:'↩ 08 Home · pending state via NTF',
+  draw(){
+    okBadge(180,210,'ok');
+    T('Money added',180,296,{s:24,w:800,a:'center',ls:-0.7});
+    T('Rs 5,000.00',180,348,{s:36,w:800,a:'center',ls:-1});
+    T('Ref: DEP-20261127-0017',180,372,{s:11,w:500,c:K.ink3,a:'center'});
+    box(20,396,320,104,18,K.card,true);
+    kv(36,406,288,[['From','HBL •••• 4412'],['Fee','Rs 0.00']]);
+    simPill(520);
+    btn(610,'View receipt');
+    btn(668,'Done',{v:'secondary'});
+  }},
+{ n:33, id:'PAY-019', title:'Receive · my QR', purpose:'Personal payment QR: opaque, non-reversible reference only — no wallet numbers, tokens or PII inside the payload.',
+  refs:['FR-QR-01','FR-QR-05','FR-QR-06'], states:['loading','error'], note:'→ 14 Scan (peer side)',
+  draw(){
+    topBar('Receive money');
+    avatar(180,124,56,'AS');
+    T('Aimal Shah',180,180,{s:16,w:700,a:'center'});
+    T('MintVolt ID ••• 9084',180,200,{s:11,w:500,c:K.ink3,a:'center'});
+    box(70,222,220,220,24,K.card,true);
+    qr(84,236,192);
+    T('Share this QR to receive PKR.',180,474,{s:12,w:500,c:K.ink2,a:'center'});
+    btn(502,'Share QR',{v:'secondary'});
+    wrapC(180,574,300,17,'Payload is opaque and single-use — nothing sensitive is encoded (FR-QR-05).',{s:11,w:500,c:K.ink3});
+  }},
+{ n:34, id:'NTF-001', title:'Notifications', purpose:'In-app feed for transfer sent/received, failures, deposits, withdrawals, card and account events — content never contains secrets or PANs.',
+  refs:['FR-NTF-01','FR-NTF-02','FR-NTF-06'], states:['loading','empty','error','offline'], note:'→ 16 Details · ↩ 08 Home',
+  draw(){
+    topBar('Notifications',{back:false,leftAlign:true,right:'text',rightText:'Mark all'});
+    dayLabel(100,'Today');
+    rowTile(20,124,320,{icon:'down',iv:'mint',title:'Payment received',sub:'Eva Novak · +Rs 5,710 · 10:12'});
+    circ(326,156,4,K.lime); g.strokeStyle=K.ink; g.lineWidth=1; g.beginPath(); g.arc(326,156,4,0,7); g.stroke();
+    rowTile(20,196,320,{icon:'clock',iv:'peri',title:'Transfer pending',sub:'Rs 1,200 to Henrik · 09:40'});
+    circ(326,228,4,K.lime); g.strokeStyle=K.ink; g.lineWidth=1; g.beginPath(); g.arc(326,228,4,0,7); g.stroke();
+    rowTile(20,268,320,{icon:'snow',title:'Card frozen',sub:'Virtual card •••• 2872 · 08:15'});
+    dayLabel(344,'Yesterday');
+    rowTile(20,368,320,{icon:'alert',iv:'peri',title:'Transfer failed',sub:'TXN-20261127-0043 · tap to retry'});
+    rowTile(20,440,320,{icon:'shield',iv:'mint',title:'KYC under review',sub:'Submitted 27 Nov · < 24 h'});
+    bottomNav('home');
+  }},
+{ n:35, id:'TXN-002', title:'Filter & search', purpose:'Date-range, direction, status and amount filters plus exact-reference search — every combination maps to server-side query params.',
+  refs:['FR-TXN-03','FR-TXN-04','FR-TXN-01'], states:['loading','empty','error'], note:'→ 15 Activity (filtered)',
+  draw(){
+    topBar('Search activity');
+    field(20,100,320,null,'Search by name or reference',{icon:'search',ph:true});
+    chipsRow(176,['All','Incoming','Outgoing'],0);
+    chipsRow(216,['Pending','Failed'],-1);
+    sectionHead(264,'Date range');
+    optCard(20,302,320,{h:56,sel:true,icon:'calendar',title:'Last 7 days',sub:'21 – 27 Nov 2026',chev:false});
+    optCard(20,368,320,{h:56,icon:'calendar',title:'This month',sub:'November 2026',chev:false});
+    sectionHead(440,'Amount range');
+    T('Min amount',20,487,{s:11,w:600,c:K.ink2});
+    box(20,494,154,46,14,K.input,false); T('Rs 0',34,517,{s:13,w:500,b:'middle'});
+    T('Max amount',186,487,{s:11,w:600,c:K.ink2});
+    box(186,494,154,46,14,K.input,false); T('Any',200,517,{s:13,w:500,c:K.ink3,b:'middle'});
+    btn(564,'Apply filters');
+    T('Reset all',180,638,{s:12,w:600,c:K.ink2,a:'center'});
+  }},
+{ n:36, id:'CARD-002', title:'Card details', purpose:'Masked PAN only (last 4 ever rendered), expiry/CVV reveal behind PIN or biometric, status and freeze from one place.',
+  refs:['FR-CRD-02','FR-CRD-03','FR-CRD-06'], states:['loading','error'], note:'→ 38 Freeze · 17 Overview',
+  draw(){
+    topBar('Card details');
+    vcard(20,104,320,170);
+    cardIn(20,288,320,204);
+    kv(36,308,288,[['Card number','•••• •••• •••• 2872'],['Expiry','08 / 29'],['CVV','•••'],['Status','Active',K.pos]]);
+    rowTile(20,502,320,{icon:'eye',title:'Show details',sub:'Face or PIN required to reveal',chev:true});
+    rowTile(20,572,320,{title:'Freeze card',sub:'Declines all new payments',sw:false});
+    rowTile(20,642,320,{icon:'trash',title:'Delete card',sub:'Irreversible · test data only',danger:true});
+  }},
+{ n:37, id:'CARD-003', title:'Create card', purpose:'Issue a simulated virtual card bound to the wallet; physical issuance is a separate, priced path. All data is test data.',
+  refs:['FR-CRD-01','FR-CRD-07','FR-CRD-04'], states:['loading','empty','error'], note:'→ 36 Card details',
+  draw(){
+    topBar('Create card');
+    optCard(20,104,320,{sel:true,icon:'card',title:'Virtual card',sub:'Instant · no fee'});
+    optCard(20,178,320,{iv:'peri',icon:'wallet',title:'Physical card',sub:'Ships in 5 days · Rs 500'});
+    sectionHead(260,'Card label');
+    field(20,298,320,'Label on card','My everyday card');
+    rowTile(20,376,320,{title:'Online payments',sub:'Allow e-commerce authorisations',sw:true});
+    btn(466,'Create card');
+    T('Issued as test data only (FR-CRD-07).',180,546,{s:11,w:500,c:K.ink3,a:'center'});
+  }},
+{ n:38, id:'CARD-004', title:'Freeze card · confirm', purpose:'Destructive-ish confirmation sheet: states the consequence before flipping card status to frozen (instant, reversible).',
+  refs:['FR-CRD-03','NFR-SEC-12'], states:['loading','error'], note:'→ 17 Overview (frozen state)',
+  draw(){
+    vcard(20,104,320,170);
+    rowTile(20,300,320,{title:'Freeze card',sub:'Declines all new payments',sw:false});
+    rowTile(20,370,320,{title:'Online payments',sub:'Enabled',sw:true});
+    scrimAll(0);
+    sheetTop(300);
+    pathRR(160,316,40,4,2); g.fillStyle='rgba(18,20,20,0.12)'; g.fill();
+    circ(180,374,32,K.amberSoft); ic('snow',180,374,30,K.warn,2);
+    T('Freeze card?',180,442,{s:20,w:700,a:'center',ls:-0.4});
+    wrapC(180,474,282,20,'Payments and subscriptions on •••• 2872 will be declined until you unfreeze.',{s:13,w:500,c:K.ink2});
+    btn(544,'Freeze card');
+    btn(602,'Cancel',{v:'secondary'});
+    T('Status change is instant and audited.',180,678,{s:11,w:500,c:K.ink3,a:'center'});
+  }},
+{ n:39, id:'PROF-002', title:'Personal information', purpose:'Read view of verified identity data. Changes route through edit + re-verification, never a silent overwrite.',
+  refs:['FR-AUTH-07','FR-WAL-06'], states:['loading','error','offline'], note:'→ 40 Edit profile · 45 KYC',
+  draw(){
+    topBar('Personal information');
+    cardIn(20,104,320,286);
+    kv(36,124,288,[['Full name','Aimal Shah'],['Email','aimal@•••.com'],['Phone','+92 3•• ••• ••91'],['Date of birth','14 Mar 1998'],['CNIC','42101-•••••••-1'],['Address','Lahore, PK']]);
+    T('Verified through KYC — see act XIV.',180,418,{s:11,w:500,c:K.ink3,a:'center'});
+    btn(448,'Edit information');
+  }},
+{ n:40, id:'PROF-003', title:'Edit profile', purpose:'Editable subset (display name, contact details). Email/phone changes re-trigger OTP before taking effect.',
+  refs:['FR-AUTH-07','FR-AUTH-03'], states:['loading','error','offline'], note:'→ 39 Personal info',
+  draw(){
+    topBar('Edit profile');
+    cardIn(20,104,320,310);
+    field(36,124,288,'Full name','Aimal Shah');
+    field(36,198,288,'Email','aimal@example.com');
+    field(36,272,288,'Phone number','+92 3•• •••••••');
+    btn(346,'Save changes',{x:36,w:288});
+    wrap('Changing email or phone re-triggers OTP verification (FR-AUTH-03).',20,442,320,18,{s:11,w:500,c:K.ink3});
+  }},
+{ n:41, id:'PROF-004', title:'Linked bank accounts', purpose:'Payout destinations for withdrawals. Simulated institutions only — listing never calls a real bank.',
+  refs:['FR-WDR-01','FR-SIM-01'], states:['loading','empty','error'], note:'→ 28 Withdraw · 18 Profile',
+  draw(){
+    topBar('Linked accounts');
+    rowTile(20,104,320,{icon:'bank',iv:'mint',title:'HBL •••• 4412',sub:'Primary payout account',tag:'Primary',tagV:'mint'});
+    rowTile(20,174,320,{icon:'bank',iv:'peri',title:'Meezan •••• 9021',sub:'Linked 12 Nov 2026',chev:true});
+    btn(260,'Link a bank account',{v:'secondary'});
+    box(20,334,320,92,18,'rgba(255,255,255,0.75)',false);
+    ic('info',46,364,18,K.ink2);
+    wrap('Simulated bank — no real institution is contacted. Balances are mock PKR (FR-SIM-01).',70,356,254,17,{s:11,w:500,c:K.ink2});
+    T('Withdrawals validate balance first (FR-WDR-02).',180,462,{s:11,w:500,c:K.ink3,a:'center'});
+  }},
+{ n:42, id:'PROF-005', title:'Security center', purpose:'Everything that guards the session: biometric toggle, credential rotation, 2FA, trusted devices and global sign-out.',
+  refs:['FR-AUTH-04','FR-AUTH-05','FR-AUTH-09','NFR-SEC-03'], states:['loading','error','offline'], note:'→ 43 Password · 44 PIN',
+  draw(){
+    topBar('Security center');
+    box(20,104,320,280,18,K.card,true);
+    const sec=[
+      ['Biometric unlock','Face or fingerprint · on','toggle',true],
+      ['Change password','Last changed 2 Nov 2026','chev',false],
+      ['Change PIN','4-digit · hashed separately','chev',false],
+      ['Two-factor auth','SMS one-time codes','toggle',false],
+      ['Trusted devices','2 active sessions','chev',false]
+    ];
+    sec.forEach(([t,sub,type,on],i)=>{
+      const yy=104+i*56;
+      if(i>0) line(36,yy,324,yy,K.div,1);
+      T(t,36,yy+24,{s:14,w:600,max:206});
+      T(sub,36,yy+43,{s:11,w:500,c:K.ink3,max:206});
+      if(type==='toggle') toggle(286,yy+16,on);
+      else ic('chev',320,yy+28,16,K.ink3);
+    });
+    rowTile(20,400,320,{icon:'logout',title:'Sign out of all devices',sub:'Revokes every refresh token',danger:true});
+    T('Refresh tokens rotate on use (FR-AUTH-09).',180,490,{s:11,w:500,c:K.ink3,a:'center'});
+  }},
+{ n:43, id:'PROF-006', title:'Change password', purpose:'Rotation requires the current password server-side; new hash replaces the old Argon2id record atomically.',
+  refs:['FR-AUTH-05','FR-AUTH-11','NFR-SEC-01'], states:['loading','error'], note:'→ 42 Security center',
+  draw(){
+    topBar('Change password');
+    cardIn(20,104,320,310);
+    field(36,124,288,'Current password','••••••••••••');
+    field(36,198,288,'New password','••••••••••••');
+    field(36,272,288,'Confirm new password','••••••••••••');
+    btn(346,'Update password',{x:36,w:288});
+    wrap('Current password is verified server-side (FR-AUTH-05).',20,442,320,18,{s:11,w:500,c:K.ink3});
+  }},
+{ n:44, id:'PROF-007', title:'Change PIN', purpose:'Re-verify the old PIN, then set a new one — confirm step mirrors AUTH-006b. PIN and password never share a hash domain.',
+  refs:['FR-AUTH-08','NFR-SEC-01'], states:['loading','error'], note:'→ 42 Security center',
+  draw(){
+    topBar('Change PIN');
+    T('Enter current PIN',180,124,{s:20,w:700,a:'center',ls:-0.4});
+    wrapC(180,152,260,18,'We verify the old PIN before setting a new one.',{s:13,w:500,c:K.ink2});
+    sheetTop(270);
+    pinDots(180,318,2,4);
+    keypad(366);
+    btn(656,'Continue');
+  }},
+{ n:45, id:'KYC-001', title:'Verification status', purpose:'KYC pipeline visibility: submitted documents, review state and what unlocks once the reviewer approves.',
+  refs:['FR-WAL-04','FR-AUTH-03'], states:['loading','empty','error','offline'], note:'→ 46 Support · 18 Profile',
+  draw(){
+    topBar('Verification');
+    box(20,104,320,110,18,K.card,true);
+    circ(66,150,22,K.amberSoft); ic('clock',66,150,22,K.warn,2);
+    T('Identity verification',100,144,{s:14,w:700,max:146});
+    const lb='Under review', tw=TW(lb,700,10)+20;
+    tagPill(340-14-tw,130,lb,'amber');
+    T('Submitted 27 Nov 2026 · usually < 24 h',100,170,{s:11,w:500,c:K.ink3,max:234});
+    progress(192,0.66,36,288);
+    box(20,228,320,192,18,K.card,true);
+    const steps=[
+      ['Personal details','Name, DOB, address','done'],
+      ['Document uploaded','CNIC · front & back','done'],
+      ['Reviewer check','Manual + liveness review','now'],
+      ['Wallet activated','Unlocks outbound sends','next']
+    ];
+    steps.forEach(([t,sub,st],i)=>{
+      const yy=228+i*48, cy=yy+24;
+      if(i>0) line(36,yy,324,yy,K.div,1);
+      if(st==='done'){ circ(46,cy,11,K.mintBg); ic('ok',46,cy,13,K.pos,2.6); }
+      else if(st==='now'){ circ(46,cy,11,K.amberSoft); ic('clock',46,cy,13,K.warn,2.2); }
+      else { circ(46,cy,11,K.input); ic('lock',46,cy,13,K.ink3,2.2); }
+      T(t,68,yy+22,{s:13,w:600,max:250});
+      T(sub,68,yy+39,{s:11,w:500,c:K.ink3,max:250});
+    });
+    btn(450,'Contact support',{v:'secondary'});
+    T('Outbound sends unlock after review (FR-WAL-04).',180,534,{s:11,w:500,c:K.ink3,a:'center'});
+  }},
+{ n:46, id:'SUP-001', title:'Help & support', purpose:'Self-serve FAQ, live chat, phone line and a problem report that pre-fills a transaction reference for the support queue.',
+  refs:['FR-TXN-07','FR-TRF-10'], states:['loading','empty','error','offline'], note:'→ 18 Profile · ↩ 08 Home',
+  draw(){
+    topBar('Help & support');
+    field(20,100,320,null,'Search help articles',{icon:'search',ph:true});
+    rowTile(20,176,320,{icon:'help',iv:'mint',title:'FAQ & guides',sub:'Payments, cards, limits',chev:true});
+    rowTile(20,246,320,{icon:'msg',iv:'peri',title:'Chat with us',sub:'Avg reply under 5 min',chev:true});
+    rowTile(20,316,320,{icon:'phone',title:'Call support',sub:'0800 000 847 · 9am–9pm',chev:true});
+    rowTile(20,386,320,{icon:'alert',iv:'peri',title:'Report a problem',sub:'Include a transaction reference',chev:true});
+    sectionHead(466,'Recent tickets');
+    rowTile(20,504,320,{icon:'doc',title:'TXN-20261127-0042',sub:'Receipt copy · 27 Nov',tag:'Resolved',tagV:'mint'});
+  }},
+{ n:47, id:'SYS-001', title:'Empty · offline · error', purpose:'The shared production shell for every data screen: cached/offline banner, empty state with a next action, and an inline retryable error.',
+  refs:['FR-DSCL-01','NFR-PERF-01','FR-TXN-01'], states:['loading','empty','error','offline','permission'], note:'applies to 08 · 15 · 34 · 46',
+  draw(){
+    T('Activity',20,60,{s:20,w:700,b:'middle',ls:-0.4});
+    circleBtn(324,60,{icon:'filter'});
+    box(20,104,320,56,18,K.amberSoft,false);
+    ic('alert',46,132,20,K.warn);
+    T('You’re offline',74,127,{s:13,w:600});
+    T('Showing cached data from 10:12.',74,146,{s:11,w:500,c:'rgba(18,20,20,0.6)'});
+    emptyIcon(180,300,'act');
+    T('No transactions yet',180,374,{s:20,w:700,a:'center'});
+    wrapC(180,404,264,19,'Payments and transfers will appear here as soon as you make one.',{s:13,w:500,c:K.ink2});
+    btn(456,'Make a transfer');
+    box(20,534,320,64,18,K.redSoft,false);
+    ic('x',46,566,20,K.neg);
+    T('Couldn’t refresh activity',74,559,{s:13,w:600});
+    T('Tap to retry',74,579,{s:11,w:600,c:K.neg});
+    wrapC(180,636,320,16,'Same shell serves empty · error · permission states (SYS-001).',{s:11,w:500,c:K.ink3});
+    bottomNav('act');
+  }}
+);
+
+/* ============================================================
+   FLOWS + JOURNEY LANES
+   Only grid-adjacent transitions get drawn arrows; everything
+   else is annotated in the note line under each panel.
+   ============================================================ */
+const FLOWS = [
+  [1,2],[2,3],[4,5],[5,6],[6,7],[8,9],[9,10],[10,11],[11,12],
+  [8,13],[15,16],[17,18],[19,20],[23,22],[28,29],[29,30],[31,32],[39,40]
+];
+const LANES = [
+  { t:'Onboarding & sign-up',       nodes:[1,2,3,4,5,6,7,8] },
+  { t:'Sign in & unlock',           nodes:[4,26,8] },
+  { t:'Password recovery',          nodes:[4,21,23,22] },
+  { t:'Send money',                 nodes:[8,9,10,11,25,12] },
+  { t:'Send · failure branch',      nodes:[{n:11},{t:'INSUFFICIENT_FUNDS / provider error'},{n:27},{n:10}] },
+  { t:'Add money',                  nodes:[8,13,31,32] },
+  { t:'Withdraw',                   nodes:[8,28,29,30,25,12] },
+  { t:'Scan & pay',                 nodes:[8,14,10,11,25,12] },
+  { t:'Receive (inbound)',          nodes:[8,33] },
+  { t:'Activity, filters & alerts', nodes:[8,15,35,16,34] },
+  { t:'Cards',                      nodes:[8,17,36,38] },
+  { t:'Card issuance',              nodes:[17,37] },
+  { t:'Profile & personal data',    nodes:[8,18,39,40,41] },
+  { t:'Security & credentials',     nodes:[18,42,43,44] },
+  { t:'KYC & support',              nodes:[18,45,46] },
+  { t:'System states',              nodes:[47,{t:'shell for every data screen'}] }
+];
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+const layout = { cells:[], bands:[], arrows:[], nodes:[], H:0, journeyY:0, footY:0 };
+const byScreenN = new Map();
+
+function nodeLabel(nd) {
+  if (nd && typeof nd === 'object') {
+    if (nd.label) return nd.label;
+    if (nd.n == null) return nd.t;
+  }
+  const n = typeof nd === 'object' ? nd.n : nd;
+  const s = SCREENS.find(x => x.n === n);
+  return String(n).padStart(2, '0') + ' ' + (s ? s.title : '');
+}
+function nodeScreen(nd) {
+  if (nd && typeof nd === 'object') return nd.n == null ? null : nd.n;
+  return nd;
+}
+
+function buildLayout() {
+  layout.cells = []; layout.bands = []; layout.arrows = []; layout.nodes = [];
+  byScreenN.clear();
+  let y = HEAD_H;
+  BANDS.forEach((b, bi) => {
+    layout.bands.push({ b, y, idx: bi });
+    y += BAND_H;
+    SCREENS.filter(s => s.n >= b.from && s.n <= b.to).forEach((s, i) => {
+      const c = { s, x: PAD_X + i * (PW + GAP_X), y, col: i, row: bi, band: bi };
+      layout.cells.push(c); byScreenN.set(s.n, c);
+    });
+    y += CELL_H + BAND_GAP;
+  });
+
+  FLOWS.forEach(([a, b]) => {
+    const A = byScreenN.get(a), B = byScreenN.get(b);
+    if (!A || !B) return;
+    if (A.row === B.row && Math.abs(A.col - B.col) === 1) layout.arrows.push({ a: A, b: B, kind: A.col < B.col ? 'r' : 'l' });
+    else if (A.col === B.col && B.row === A.row + 1) layout.arrows.push({ a: A, b: B, kind: 'rail' });
+  });
+
+  /* ---- journey map ---- */
+  const jy = y + 4;
+  layout.journeyY = jy;
+  let laneLabelW = 0;
+  LANES.forEach(l => { laneLabelW = Math.max(laneLabelW, TW(l.t, 700, 11) + 26); });
+  laneLabelW = Math.min(laneLabelW, 210);
+  const startX = PAD_X + laneLabelW + 18;
+  const avail = W - PAD_X - startX;
+  let ly = jy + 96;
+  LANES.forEach((lane, li) => {
+    const items = lane.nodes.map(nd => {
+      const lbl = nodeLabel(nd);
+      return { nd, lbl, n: nodeScreen(nd), w: TW(lbl, 600, 11) + 26 };
+    });
+    let gap = 26;
+    let total = items.reduce((s, it) => s + it.w, 0) + gap * (items.length - 1);
+    if (total > avail) { gap = 14; total = items.reduce((s, it) => s + it.w, 0) + gap * (items.length - 1); }
+    if (total > avail) {
+      const each = (avail - gap * (items.length - 1)) / items.length;
+      items.forEach(it => { if (it.w > each) { it.w = each; it.lbl = ellip(it.lbl, 600, 11, each - 26); } });
+    }
+    layout.nodes.push({ lane: li, label: lane.t, lx: PAD_X, lw: laneLabelW, y: ly });
+    let x = startX;
+    items.forEach(it => {
+      layout.nodes.push({ lane: li, x, y: ly, w: it.w, h: 30, n: it.n, text: it.n == null, lbl: it.lbl });
+      x += it.w + gap;
+    });
+    ly += 46;
+  });
+
+  /* ---- footer ---- */
+  layout.footY = ly + 26;
+  layout.H = layout.footY + 168;
+}
+
+/* ============================================================
+   DRAW: header / bands / cells / arrows / journey / footer
+   ============================================================ */
+function drawPhone(ctx, x, y, scale, fn) {
+  const prevG = g, prevS = S;
+  g = ctx; S = scale;
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(scale, scale);
+  sh(64, 32, 'rgba(18,20,20,0.25)');
+  pathRR(0, 0, 360, 740, 36); ctx.fillStyle = '#fff'; ctx.fill(); shOff();
+  ctx.save();
+  pathRR(0, 0, 360, 740, 36); ctx.clip();
+  const gr = ctx.createLinearGradient(0, 0, 0, 740);
+  gr.addColorStop(0, K.mintA); gr.addColorStop(0.45, K.mintB); gr.addColorStop(1, K.mintC);
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, 360, 740);
+  try { fn(ctx); } catch (err) { console.error('screen draw failed', err); }
+  ctx.restore();
+  ctx.restore();
+  g = prevG; S = prevS;
+}
+
+function drawHeader() {
+  const x = PAD_X;
+  const eb = 'MINTVOLT · DESIGN REFERENCE · V1.0';
+  const ebw = TW(eb, 700, 10, 1.4) + 34;
+  pathRR(x, 34, ebw, 26, 13); g.fillStyle = K.ink; g.fill();
+  circ(x + 14, 47, 4, K.lime);
+  T(eb, x + 26, 47.5, { s: 10, w: 700, c: K.inv, b: 'middle', ls: 1.4 });
+  T('Customer app storyboard', x, 112, { s: 40, w: 800, ls: -1.3 });
+  T('47 production screens · 14 acts · one design system', x, 142, { s: 15, w: 600, c: 'rgba(18,20,20,0.72)' });
+  wrap('Panels are rendered live with the Canvas 2D API from docs/design-system.md. Every frame carries its screen ID, requirement references, entry/exit flow and the production states it must ship. Click a panel to inspect it; use ← → to walk the flow.',
+    x, 170, 800, 20, { s: 13, w: 500, c: 'rgba(18,20,20,0.62)' });
+
+  const stats = [['47', 'screens'], ['14', 'acts'], [String(FLOWS.length), 'flow arrows'], [String(LANES.length), 'journeys']];
+  const tw = 118, tgap = 12;
+  let sx = W - PAD_X - (stats.length * tw + (stats.length - 1) * tgap);
+  stats.forEach(([v, l]) => {
+    box(sx, 44, tw, 78, 18, K.card, true);
+    T(v, sx + 16, 84, { s: 28, w: 800, ls: -0.8 });
+    T(l, sx + 16, 106, { s: 11, w: 600, c: K.ink2 });
+    sx += tw + tgap;
+  });
+
+  /* legend */
+  let lx = x;
+  const ly = HEAD_H - 30;
+  const items = [
+    ['Lime accent', K.lime], ['Obsidian primary', K.ink], ['Mint canvas', K.mintB],
+    ['+ incoming', K.pos], ['− outgoing', K.neg], ['Pending', K.warn]
+  ];
+  items.forEach(([label, col]) => {
+    pathRR(lx, ly, 14, 14, 4); g.fillStyle = col; g.fill();
+    if (col === K.mintB) { g.strokeStyle = 'rgba(18,20,20,.15)'; g.lineWidth = 1; g.stroke(); }
+    T(label, lx + 20, ly + 11, { s: 11, w: 600, c: 'rgba(18,20,20,0.7)' });
+    lx += 20 + TW(label, 600, 11) + 22;
+  });
+  T('Panel 360 × 740 @ 0.55 · click to inspect · ← → navigates', W - PAD_X, ly + 11, { s: 11, w: 600, c: 'rgba(18,20,20,0.55)', a: 'right' });
+}
+
+function drawBandHeader(band) {
+  const y = band.y, b = band.b;
+  const rw = TW(b.r, 700, 12) + 24;
+  pathRR(PAD_X, y + 16, rw, 26, 13); g.fillStyle = K.ink; g.fill();
+  T(b.r, PAD_X + rw / 2, y + 29.5, { s: 12, w: 700, c: K.inv, a: 'center', b: 'middle' });
+  const tx = PAD_X + rw + 14;
+  T(b.t, tx, y + 31, { s: 16, w: 800, ls: -0.3 });
+  const meta = `${b.to - b.from + 1} screens · ${b.d}`;
+  const metaW = TW(meta, 600, 11);
+  T(meta, W - PAD_X, y + 31, { s: 11, w: 600, c: 'rgba(18,20,20,0.62)', a: 'right', max: 560 });
+  const from = tx + TW(b.t, 800, 16) + 16;
+  const to = W - PAD_X - Math.min(metaW, 560) - 18;
+  if (to > from) line(from, y + 27, to, y + 27, 'rgba(255,255,255,0.45)', 1.5);
+}
+
+function drawCell(c) {
+  const s = c.s, x = c.x, y = c.y;
+  const nn = String(s.n).padStart(2, '0');
+  box(x, y + 1, 24, 18, 6, K.ink, false);
+  T(nn, x + 12, y + 10.5, { s: 10, w: 700, c: K.inv, a: 'center', b: 'middle' });
+  T(s.title, x + 30, y + 15, { s: 13, w: 700, max: PW - 30, ls: -0.1 });
+  const cw = TW(s.id, 700, 10) + 18;
+  pathRR(x, y + 23, cw, 16, 8); g.fillStyle = K.mintBg; g.fill();
+  T(s.id, x + cw / 2, y + 31.5, { s: 10, w: 700, c: 'rgba(18,20,20,0.78)', a: 'center', b: 'middle' });
+  const stCount = s.states.length;
+  if (stCount) T(`${stCount} states`, x + PW, y + 31.5, { s: 10, w: 600, c: 'rgba(18,20,20,0.55)', a: 'right', b: 'middle' });
+  drawPhone(BG, x, y + LABEL_H, PS, s.draw);
+  T(s.note, x + PW / 2, y + LABEL_H + PH + 16, { s: 10, w: 600, c: 'rgba(18,20,20,0.74)', a: 'center', max: PW });
+}
+
+function arrowHead(x, y, dir) {
+  const sz = 7;
+  g.beginPath();
+  if (dir === 'r') { g.moveTo(x, y); g.lineTo(x - sz, y - 5); g.lineTo(x - sz, y + 5); }
+  else if (dir === 'l') { g.moveTo(x, y); g.lineTo(x + sz, y - 5); g.lineTo(x + sz, y + 5); }
+  else { g.moveTo(x, y); g.lineTo(x - 5, y - sz); g.lineTo(x + 5, y - sz); }
+  g.closePath(); g.fill();
+}
+function drawArrow(ar, hot) {
+  const A = ar.a, B = ar.b;
+  g.save();
+  g.strokeStyle = hot ? K.ink : 'rgba(18,20,20,0.38)';
+  g.fillStyle = hot ? K.ink : 'rgba(18,20,20,0.38)';
+  g.lineWidth = hot ? 2.4 : 1.6;
+  g.lineCap = 'round';
+  const ay = A.y + LABEL_H + PH / 2, by = B.y + LABEL_H + PH / 2;
+  if (ar.kind === 'r' || ar.kind === 'l') {
+    const dir = ar.kind === 'r' ? 1 : -1;
+    const x1 = dir > 0 ? A.x + PW + 3 : A.x - 3;
+    const x2 = dir > 0 ? B.x - 8 : B.x + PW + 8;
+    const mid = (x1 + x2) / 2;
+    g.beginPath(); g.moveTo(x1, ay);
+    g.bezierCurveTo(mid, ay - 6, mid, by + 6, x2, by);
+    g.stroke();
+    arrowHead(x2, by, ar.kind);
+  } else {
+    const ax = A.x + 18, bx = B.x + 18, rail = PAD_X - 14;
+    const a0 = A.y + LABEL_H + PH + 8;
+    const bTop = B.y;
+    g.beginPath();
+    g.moveTo(ax, a0);
+    g.lineTo(ax, a0 + 16);
+    g.quadraticCurveTo(ax, a0 + 30, rail, a0 + 30);
+    g.lineTo(rail, bTop - 26);
+    g.quadraticCurveTo(rail, bTop - 12, bx, bTop - 12);
+    g.lineTo(bx, bTop - 6);
+    g.stroke();
+    arrowHead(bx, bTop - 6, 'd');
+  }
+  g.restore();
+}
+
+function drawJourney() {
+  const y = layout.journeyY;
+  T('Journey map', PAD_X, y + 46, { s: 26, w: 800, ls: -0.7 });
+  T('The five core flows, plus their branches — every node is clickable.', PAD_X, y + 72, { s: 13, w: 500, c: 'rgba(18,20,20,0.65)' });
+  const right = 'Money never moves without a PIN sheet (25)';
+  T(right, W - PAD_X, y + 46, { s: 12, w: 700, c: 'rgba(18,20,20,0.62)', a: 'right' });
+
+  layout.nodes.forEach(nd => {
+    if (nd.label != null && nd.x == null) {
+      const w = nd.lw;
+      pathRR(nd.lx, nd.y, w, 30, 15); g.fillStyle = K.ink; g.fill();
+      T(nd.label, nd.lx + w / 2, nd.y + 15.5, { s: 11, w: 700, c: K.inv, a: 'center', b: 'middle', max: w - 16 });
+      return;
+    }
+    const on = nd.n != null;
+    sh(24, 8); pathRR(nd.x, nd.y, nd.w, 30, 15);
+    g.fillStyle = on ? K.card : 'rgba(255,255,255,0.55)'; g.fill(); shOff();
+    if (nd.text) { pathRR(nd.x, nd.y, nd.w, 30, 15); g.strokeStyle = 'rgba(18,20,20,0.3)'; g.lineWidth = 1.4; g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]); }
+    T(nd.lbl, nd.x + nd.w / 2, nd.y + 15.5, { s: 11, w: on ? 600 : 500, c: on ? K.ink : 'rgba(18,20,20,0.6)', a: 'center', b: 'middle', max: nd.w - 16 });
+    if (on) { circ(nd.x + 12, nd.y + 15, 4, K.lime); g.strokeStyle = 'rgba(18,20,20,.3)'; g.lineWidth = 1; g.beginPath(); g.arc(nd.x + 12, nd.y + 15, 4, 0, 7); g.stroke(); }
+  });
+  /* arrows between consecutive nodes of the same lane */
+  for (let i = 1; i < layout.nodes.length; i++) {
+    const p = layout.nodes[i - 1], n = layout.nodes[i];
+    if (p.lane !== n.lane || p.x == null || n.x == null) continue;
+    const x1 = p.x + p.w + 4, x2 = n.x - 7, cy = p.y + 15;
+    if (x2 <= x1) continue;
+    g.strokeStyle = 'rgba(18,20,20,0.4)'; g.fillStyle = 'rgba(18,20,20,0.4)';
+    g.lineWidth = 1.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x1, cy); g.lineTo(x2, cy); g.stroke();
+    arrowHead(x2, cy, 'r');
+  }
+}
+
+function drawFooter() {
+  const y = layout.footY;
+  line(PAD_X, y, W - PAD_X, y, 'rgba(255,255,255,0.45)', 1.5);
+  T('Reading the board', PAD_X, y + 34, { s: 14, w: 700, c: K.inv });
+  const notes = [
+    'Numbers in the badge are frame IDs — they match the screen inventory in docs/design-system.md §7.',
+    'The pill under each frame is the requirement / screen ID (APP-, AUTH-, PAY- …) used by PRD, SRS and tests.',
+    'The line beneath each phone is the primary exit: → next screen, ↩ returns to a previous one.',
+    'Arrows are drawn only between grid-neighbouring frames; longer hops live in the note line and journey map.',
+    'Every data screen must ship loading · empty · error · offline · permission-denied states (design system §6).',
+    'Simulated-environment disclosure (FR-DSCL-01) is permanent on the dashboard and on every receipt.'
+  ];
+  notes.forEach((n, i) => {
+    circ(PAD_X + 4, y + 58 + i * 21, 2.5, K.lime);
+    T(n, PAD_X + 16, y + 62 + i * 21, { s: 12, w: 500, c: 'rgba(255,255,255,0.88)', max: W - PAD_X * 2 - 40 });
+  });
+  T('MintVolt · semester FinTech project · simulated PKR · generated for design review', W - PAD_X, y + 34, { s: 11, w: 600, c: 'rgba(255,255,255,0.6)', a: 'right' });
+}
+
+/* ============================================================
+   BOARD RENDER
+   ============================================================ */
+let renderTimer = null, lastR = 0;
+function pickR() {
+  const dpr = window.devicePixelRatio || 1;
+  let R = zoom * dpr;
+  R = Math.min(R, 2, Math.sqrt(36e6 / (W * layout.H)), 16200 / layout.H);
+  return Math.max(0.7, R);
+}
+function renderBoard() {
+  const R = pickR(); lastR = R;
+  board.width = Math.round(W * R);
+  board.height = Math.round(layout.H * R);
+  BG.setTransform(R, 0, 0, R, 0, 0);
+  BG.clearRect(0, 0, W, layout.H);
+  BG.fillStyle = K.stage; BG.fillRect(0, 0, W, layout.H);
+  g = BG; S = 1;
+  drawHeader();
+  layout.bands.forEach(drawBandHeader);
+  layout.cells.forEach(drawCell);
+  if (showArrows) layout.arrows.forEach(ar => drawArrow(ar, false));
+  if (focusBand >= 0) {
+    layout.cells.forEach(c => {
+      if (c.band === focusBand) return;
+      BG.fillStyle = 'rgba(237,243,241,0.8)';
+      pathRR(c.x - 6, c.y - 6, PW + 12, CELL_H + 12, 14); BG.fill();
+    });
+    layout.arrows.forEach(ar => {
+      if (ar.a.band === focusBand && ar.b.band === focusBand) drawArrow(ar, false);
+    });
+  }
+  drawJourney();
+  drawFooter();
+  $('statLine').textContent = `${W} × ${layout.H} · ${R.toFixed(2)}× · 47 panels`;
+}
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderBoard, 160);
+}
+
+/* ============================================================
+   FX LAYER — hover highlight + detail overlay
+   ============================================================ */
+let hover = null, ovIdx = -1, focusBand = -1, ovGuard = false;
+let zoom = 1, zoomMode = 'fit', showArrows = true;
+let ovHits = [];
+
+function boardToDesign(clientX, clientY) {
+  const br = board.getBoundingClientRect();
+  return { x: (clientX - br.left) / zoom, y: (clientY - br.top) / zoom };
+}
+function hitTest(clientX, clientY) {
+  const p = boardToDesign(clientX, clientY);
+  for (const c of layout.cells) {
+    if (p.x >= c.x - 4 && p.x <= c.x + PW + 4 && p.y >= c.y - 4 && p.y <= c.y + CELL_H + 4) return { cell: c, n: c.s.n };
+  }
+  for (const nd of layout.nodes) {
+    if (nd.x == null || nd.n == null) continue;
+    if (p.x >= nd.x && p.x <= nd.x + nd.w && p.y >= nd.y && p.y <= nd.y + nd.h) return { node: nd, n: nd.n };
+  }
+  return null;
+}
+function drawHover() {
+  const br = board.getBoundingClientRect();
+  const toX = dx => br.left + dx * zoom, toY = dy => br.top + dy * zoom;
+  if (hover.cell) {
+    const c = hover.cell;
+    const x = toX(c.x - 8), y = toY(c.y - 8), w = (PW + 16) * zoom, h = (CELL_H + 16) * zoom;
+    FG.save();
+    FG.shadowColor = 'rgba(242,255,73,0.95)'; FG.shadowBlur = 18;
+    pathRR(x, y, w, h, 18 * Math.max(0.7, zoom)); FG.strokeStyle = K.lime; FG.lineWidth = 3.5; FG.stroke();
+    FG.restore();
+    const label = `${String(c.s.n).padStart(2, '0')} · ${c.s.title}`;
+    const lw = TW(label, 700, 12) + 26;
+    const lx = Math.min(x, innerWidth - lw - 12), ly = y - 30;
+    if (ly > 4) {
+      pathRR(lx, ly, lw, 24, 12); FG.fillStyle = K.ink; FG.fill();
+      T(label, lx + lw / 2, ly + 12.5, { s: 12, w: 700, c: K.inv, a: 'center', b: 'middle' });
+    }
+  } else if (hover.node) {
+    const nd = hover.node;
+    const x = toX(nd.x - 4), y = toY(nd.y - 4), w = (nd.w + 8) * zoom, h = (nd.h + 8) * zoom;
+    FG.save();
+    FG.shadowColor = 'rgba(242,255,73,0.9)'; FG.shadowBlur = 14;
+    pathRR(x, y, w, h, 14); FG.strokeStyle = K.lime; FG.lineWidth = 3; FG.stroke();
+    FG.restore();
+  }
+}
+
+/* ---------- detail overlay ---------- */
+const NOM_W = 944, NOM_H = 812;
+function openOv(n) {
+  const i = SCREENS.findIndex(s => s.n === n);
+  if (i < 0) return;
+  ovIdx = i;
+  ovGuard = true;
+  document.body.classList.add('locked');
+  hideTip(); hover = null;
+  drawFx();
+}
+function closeOv() { ovIdx = -1; document.body.classList.remove('locked'); drawFx(); }
+function ovScale(vw, vh) {
+  return Math.min(1.18, (vw - 28) / NOM_W, (vh - 28) / NOM_H);
+}
+function drawOverlay(vw, vh) {
+  const s = SCREENS[ovIdx];
+  const band = BANDS.find(b => s.n >= b.from && s.n <= b.to);
+  const os = ovScale(vw, vh);
+  const ox = (vw - NOM_W * os) / 2, oy = (vh - NOM_H * os) / 2;
+  FG.save();
+  FG.translate(ox, oy); FG.scale(os, os);
+  ovHits = [];
+  /* card */
+  sh(64, 24, 'rgba(0,0,0,0.45)');
+  pathRR(0, 0, NOM_W, NOM_H, 28); FG.fillStyle = '#F7FAF8'; FG.fill(); shOff();
+  /* phone */
+  drawPhone(FG, 30, 36, 1, s.draw);
+  /* info column */
+  const ix = 420, iw = NOM_W - ix - 34;
+  let iy = 44;
+  const bw = TW(band.r, 700, 10) + 22;
+  pathRR(ix, iy, bw, 22, 11); FG.fillStyle = K.ink; FG.fill();
+  T(band.r, ix + bw / 2, iy + 11.5, { s: 10, w: 700, c: K.inv, a: 'center', b: 'middle' });
+  T(band.t.toUpperCase(), ix + bw + 10, iy + 11.5, { s: 10, w: 700, c: K.ink2, b: 'middle', ls: 1.1, max: iw - bw - 16 });
+  iy += 34;
+  const nn = String(s.n).padStart(2, '0');
+  T(`Frame ${nn}  ·  ${s.id}`, ix, iy, { s: 11, w: 700, c: K.ink2, ls: 0.6 });
+  iy += 30;
+  T(s.title, ix, iy, { s: 27, w: 800, ls: -0.8, max: iw });
+  iy += 26;
+  iy = wrap(s.purpose, ix, iy, iw, 20, { s: 13.5, w: 500, c: K.ink2 }) + 16;
+
+  T('REQUIREMENTS', ix, iy, { s: 10, w: 700, c: K.ink3, ls: 1.2 }); iy += 16;
+  let cx = ix;
+  s.refs.forEach(r => {
+    const w = TW(r, 700, 11) + 20;
+    if (cx + w > ix + iw) { cx = ix; iy += 30; }
+    pathRR(cx, iy, w, 24, 12); FG.fillStyle = K.mintBg; FG.fill();
+    T(r, cx + w / 2, iy + 12.5, { s: 11, w: 700, c: 'rgba(18,20,20,0.8)', a: 'center', b: 'middle' });
+    cx += w + 8;
+  });
+  iy += 40;
+  T('PRODUCTION STATES', ix, iy, { s: 10, w: 700, c: K.ink3, ls: 1.2 }); iy += 16;
+  cx = ix;
+  const allStates = ['loading', 'empty', 'error', 'offline', 'permission'];
+  allStates.forEach(st => {
+    const on = s.states.indexOf(st) >= 0;
+    const w = TW(st, on ? 700 : 500, 11) + 20;
+    if (cx + w > ix + iw) { cx = ix; iy += 30; }
+    pathRR(cx, iy, w, 24, 12);
+    FG.fillStyle = on ? K.ink : 'rgba(18,20,20,0.06)'; FG.fill();
+    T(st, cx + w / 2, iy + 12.5, { s: 11, w: on ? 700 : 500, c: on ? K.inv : K.ink3, a: 'center', b: 'middle' });
+    cx += w + 8;
+  });
+  if (!s.states.length) T('happy path only — no data is rendered here', ix, iy + 16, { s: 11, w: 500, c: K.ink3 });
+  iy += 42;
+  T('FLOW', ix, iy, { s: 10, w: 700, c: K.ink3, ls: 1.2 }); iy += 18;
+  T('Exit', ix, iy, { s: 12, w: 700, c: K.ink2 });
+  T(s.note, ix + 44, iy, { s: 12.5, w: 600, c: K.ink, max: iw - 44 });
+  iy += 22;
+  const inbound = layout.arrows.filter(ar => ar.b.s.n === s.n).map(ar => String(ar.a.s.n).padStart(2, '0'));
+  T('Entry', ix, iy, { s: 12, w: 700, c: K.ink2 });
+  T(inbound.length ? 'from frame ' + inbound.join(', ') : 'listed in the journey map below the board',
+    ix + 44, iy, { s: 12.5, w: 600, c: K.ink, max: iw - 44 });
+  iy += 30;
+  T('NOTES', ix, iy, { s: 10, w: 700, c: K.ink3, ls: 1.2 }); iy += 16;
+  wrap('Drawn 1:1 from design-system.md tokens — no ad-hoc styles. Match these pixels in Flutter, then cover every listed state before marking the screen done.',
+    ix, iy, iw, 19, { s: 12.5, w: 500, c: K.ink2 });
+
+  /* controls */
+  const by = NOM_H - 66;
+  const mkBtn = (x, w, label, kind) => {
+    if (kind === 'primary') { sh(12, 4, 'rgba(18,20,20,0.2)'); pathRR(x, by, w, 42, 21); FG.fillStyle = K.ink; FG.fill(); shOff(); }
+    else { pathRR(x, by, w, 42, 21); FG.fillStyle = '#fff'; FG.fill(); FG.strokeStyle = 'rgba(18,20,20,0.14)'; FG.lineWidth = 1.4; FG.stroke(); }
+    T(label, x + w / 2, by + 21.5, { s: 13, w: 600, c: kind === 'primary' ? K.inv : K.ink, a: 'center', b: 'middle' });
+    ovHits.push({ x, y: by, w, h: 42, act: label });
+  };
+  mkBtn(ix, 116, '←  Prev', 'ghost');
+  mkBtn(ix + 124, 116, 'Next  →', 'primary');
+  const cw = TW('Close  ✕', 600, 13) + 30;
+  mkBtn(ix + iw - cw, cw, 'Close  ✕', 'ghost');
+  T('← → to walk the flow · Esc or click outside to close', ix, NOM_H - 22, { s: 11, w: 600, c: K.ink3 });
+  FG.restore();
+  ovHits = ovHits.map(h => ({ x: ox + h.x * os, y: oy + h.y * os, w: h.w * os, h: h.h * os, act: h.act }));
+}
+function drawFx() {
+  const dpr = window.devicePixelRatio || 1, vw = innerWidth, vh = innerHeight;
+  const pw = Math.round(vw * dpr), ph = Math.round(vh * dpr);
+  if (fx.width !== pw || fx.height !== ph) { fx.width = pw; fx.height = ph; }
+  FG.setTransform(dpr, 0, 0, dpr, 0, 0);
+  FG.clearRect(0, 0, vw, vh);
+  g = FG; S = 1;
+  if (ovIdx >= 0) drawOverlay(vw, vh);
+  else if (hover) drawHover();
+}
+
+/* ============================================================
+   INTERACTION
+   ============================================================ */
+function showTip(e, h) {
+  const s = SCREENS.find(x => x.n === h.n);
+  if (!s) return;
+  tip.innerHTML = `<div class="t"><span>${String(s.n).padStart(2, '0')}</span> · ${s.title}</div>
+    <div class="d">${s.purpose}</div><div class="k">${s.id} · click to inspect</div>`;
+  tip.style.display = 'block';
+  const w = tip.offsetWidth, hh = tip.offsetHeight;
+  let x = e.clientX + 18, y = e.clientY + 18;
+  if (x + w > innerWidth - 12) x = e.clientX - w - 18;
+  if (y + hh > innerHeight - 12) y = e.clientY - hh - 18;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+
+let fxQueued = false;
+function queueFx() {
+  if (fxQueued) return;
+  fxQueued = true;
+  requestAnimationFrame(() => { fxQueued = false; drawFx(); });
+}
+board.addEventListener('mousemove', e => {
+  if (ovIdx >= 0) return;
+  const h = hitTest(e.clientX, e.clientY);
+  const changed = (h && hover && (h.cell !== hover.cell || h.node !== hover.node)) || (!!h !== !!hover) || (h && !hover);
+  if (changed) { hover = h && (h.cell || h.node) ? h : null; queueFx(); }
+  if (h) showTip(e, h); else hideTip();
+});
+board.addEventListener('mouseleave', () => { hover = null; hideTip(); queueFx(); });
+board.addEventListener('click', e => {
+  if (ovIdx >= 0) return;
+  const h = hitTest(e.clientX, e.clientY);
+  if (h) openOv(h.n);
+});
+window.addEventListener('scroll', () => { hideTip(); if (ovIdx < 0 && hover) queueFx(); }, { passive: true });
+
+window.addEventListener('click', e => {
+  if (ovIdx < 0) return;
+  if (ovGuard) { ovGuard = false; return; }
+  const hitOv = ovHits.find(h => e.clientX >= h.x && e.clientX <= h.x + h.w && e.clientY >= h.y && e.clientY <= h.y + h.h);
+  if (!hitOv) { closeOv(); return; }
+  if (hitOv.act === 'Close  ✕') closeOv();
+  else if (hitOv.act === '←  Prev') { ovIdx = (ovIdx + SCREENS.length - 1) % SCREENS.length; drawFx(); }
+  else if (hitOv.act === 'Next  →') { ovIdx = (ovIdx + 1) % SCREENS.length; drawFx(); }
+});
+document.addEventListener('keydown', e => {
+  if (ovIdx >= 0) {
+    if (e.key === 'Escape') closeOv();
+    else if (e.key === 'ArrowRight') { ovIdx = (ovIdx + 1) % SCREENS.length; drawFx(); }
+    else if (e.key === 'ArrowLeft') { ovIdx = (ovIdx + SCREENS.length - 1) % SCREENS.length; drawFx(); }
+    e.preventDefault();
+  }
+});
+
+/* ---------- toolbar ---------- */
+function applyZoom() {
+  if (zoomMode === 'fit') {
+    const st = document.querySelector('.stage');
+    zoom = Math.min(1, (st.clientWidth - 24) / W);
+  } else zoom = parseFloat(zoomMode);
+  board.style.width = (W * zoom) + 'px';
+  board.style.height = (layout.H * zoom) + 'px';
+  scheduleRender();
+}
+$('zoomSel').addEventListener('change', e => { zoomMode = e.target.value; applyZoom(); });
+$('arrowsChk').addEventListener('change', e => { showArwaysGuard(e.target.checked); });
+function showArwaysGuard(v) { showArrows = v; scheduleRender(); }
+$('exportBtn').addEventListener('click', () => {
+  try {
+    const a = document.createElement('a');
+    a.download = 'mintvolt-storyboard.png';
+    a.href = board.toDataURL('image/png');
+    a.click();
+  } catch (err) { alert('Export failed: canvas too large for this browser.'); }
+});
+const bandSel = $('bandSel');
+BANDS.forEach((b, i) => {
+  const o = document.createElement('option');
+  o.value = String(i);
+  o.textContent = `${b.r} · ${b.t} (${b.from}–${b.to})`;
+  bandSel.appendChild(o);
+});
+bandSel.addEventListener('change', e => {
+  const v = e.target.value;
+  focusBand = v === '' ? -1 : parseInt(v, 10);
+  scheduleRender();
+  if (focusBand >= 0) {
+    const band = layout.bands[focusBand];
+    const top = board.getBoundingClientRect().top + window.scrollY + band.y * zoom - 90;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+});
+$('clearBtn').addEventListener('click', () => { focusBand = -1; bandSel.value = ''; scheduleRender(); });
+window.addEventListener('resize', () => { applyZoom(); queueFx(); });
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  buildLayout();
+  applyZoom();
+  renderBoard();
+  drawFx();
+}
+init();
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { buildLayout(); applyZoom(); renderBoard(); drawFx(); });
+}
+</script>
+</body>
+</html>
