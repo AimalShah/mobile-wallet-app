@@ -203,7 +203,8 @@ Base URL: `https://<host>/api/v1`
 
 | Method | Path | Purpose | Auth |
 | --- | --- | --- | --- |
-| POST | `/auth/register` | Create account | — |
+| POST | `/auth/register` | Create account (also issues OTP) | — |
+| POST | `/auth/otp/request` | Send/resend phone OTP | — |
 | POST | `/auth/otp/verify` | Verify phone OTP | — |
 | POST | `/auth/login` | Obtain tokens | — |
 | POST | `/auth/refresh` | Rotate refresh token | refresh |
