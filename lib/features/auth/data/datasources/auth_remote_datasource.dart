@@ -19,10 +19,10 @@ class AuthRemoteDataSource {
     required String email,
     required String password,
   }) async {
-    final data = await _post(
-      ApiEndpoints.login,
-      {'email': email, 'password': password},
-    );
+    final data = await _post(ApiEndpoints.login, {
+      'email': email,
+      'password': password,
+    });
     await _persistSession(data);
     return UserModel.fromJson(data);
   }
@@ -33,15 +33,12 @@ class AuthRemoteDataSource {
     required String phone,
     required String password,
   }) async {
-    final data = await _post(
-      ApiEndpoints.register,
-      {
-        'full_name': fullName,
-        'email': email,
-        'phone': phone,
-        'password': password,
-      },
-    );
+    final data = await _post(ApiEndpoints.register, {
+      'full_name': fullName,
+      'email': email,
+      'phone': phone,
+      'password': password,
+    });
     return UserModel.fromJson(data);
   }
 
@@ -49,12 +46,16 @@ class AuthRemoteDataSource {
     required String phone,
     required String code,
   }) async {
-    final data = await _post(
-      ApiEndpoints.otpVerify,
-      {'phone': phone, 'code': code},
-    );
+    final data = await _post(ApiEndpoints.otpVerify, {
+      'phone': phone,
+      'code': code,
+    });
     await _persistSession(data);
     return UserModel.fromJson(data);
+  }
+
+  Future<void> resendOtp({required String phone}) async {
+    await _post(ApiEndpoints.otpRequest, {'phone': phone}, expectData: false);
   }
 
   Future<void> logout() async {
@@ -82,6 +83,7 @@ class AuthRemoteDataSource {
     String path,
     Map<String, dynamic> body, {
     bool skipAuth = false,
+    bool expectData = true,
   }) async {
     try {
       final response = await _dio.post<dynamic>(
@@ -89,18 +91,20 @@ class AuthRemoteDataSource {
         data: body,
         options: Options(extra: {'skipAuth': skipAuth}),
       );
-      return _unwrap(response.data);
+      return _unwrap(response.data, expectData: expectData);
     } on DioException catch (e) {
       throw mapDioException(e);
     }
   }
 
-  Map<String, dynamic> _unwrap(dynamic body) {
+  Map<String, dynamic> _unwrap(dynamic body, {required bool expectData}) {
     if (body is! Map<String, dynamic>) {
+      if (!expectData) return const <String, dynamic>{};
       throw const CacheException('Unexpected response shape from server.');
     }
     final data = body['data'];
     if (data is Map<String, dynamic>) return data;
+    if (!expectData) return body;
     return body;
   }
 

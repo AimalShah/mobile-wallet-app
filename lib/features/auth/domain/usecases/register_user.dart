@@ -62,6 +62,13 @@ class RegisterUser extends UseCase<UserEntity, RegisterParams> {
         ),
       );
     }
+    if (!_hasRequiredPasswordMix(password)) {
+      return const Left(
+        Failure.validation(
+          'Use at least one letter and one number in your password.',
+        ),
+      );
+    }
 
     return repository.register(
       fullName: fullName,
@@ -74,4 +81,9 @@ class RegisterUser extends UseCase<UserEntity, RegisterParams> {
   /// Accepts `03XXXXXXXXX` and `+923XXXXXXXXX`.
   static bool _isPhone(String value) =>
       RegExp(r'^(?:\+92|0)3\d{9}$').hasMatch(value);
+
+  /// Client-side hint of the server password policy (SRS `FR-AUTH-11`).
+  /// The backend remains authoritative.
+  static bool _hasRequiredPasswordMix(String value) =>
+      value.contains(RegExp(r'[A-Za-z]')) && value.contains(RegExp(r'\d'));
 }
