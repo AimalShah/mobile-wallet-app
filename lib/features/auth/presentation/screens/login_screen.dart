@@ -57,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final auth = context.watch<AuthProvider>();
-    final submitting = auth.status == AuthStatus.loading;
+    final submitting = auth.isSubmitting;
 
     return Scaffold(
       body: SafeArea(
@@ -126,10 +126,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         enabled: !submitting,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _submit(),
-                        validator: (value) =>
-                            (value == null || value.isEmpty)
-                                ? 'Enter your password'
-                                : null,
+                        validator: (value) => (value == null || value.isEmpty)
+                            ? 'Enter your password'
+                            : null,
                       ),
                       8.ht,
                       Align(
@@ -159,8 +158,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           4.wt,
                           TextButton(
-                            onPressed:
-                                submitting ? null : () => context.go('/register'),
+                            onPressed: submitting
+                                ? null
+                                : () => context.go('/register'),
                             child: const Text('Create an account'),
                           ),
                         ],

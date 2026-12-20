@@ -35,7 +35,7 @@
 ## Workstream B — Auth & Identity (assignee:Noman)
 | ID | Task | PRD/SRS | Priority | Status |
 |---|---|---|---|---|
-| MW-010 | **Registration + OTP verification**: signup (name/email/phone/password), OTP send/verify/resend timer, wallet auto-create on verified account; server-side validation. | FR-AUTH-01/03, DC-08 | P0 | TODO |
+| MW-010 | **Registration + OTP verification**: signup (name/email/phone/password), OTP send/verify/resend timer, wallet auto-create on verified account; server-side validation. | FR-AUTH-01/03, DC-08 | P0 | DONE (PR pending) |
 | MW-011 | **Login/session**: email/phone + password login, JWT access/refresh storage in secure storage, refresh rotation/reuse detection, logout invalidation. | FR-AUTH-02/04/09, NFR-SEC-02/03 | P0 | TODO |
 | MW-012 | **Password recovery**: forgot password, OTP/email reset, reset password, session invalidation policy; rate limit. | FR-AUTH-05/06 | P1 | TODO |
 | MW-013 | **Transaction PIN**: create/confirm PIN, verify PIN for money movement, change PIN, lockout/backoff on repeated failures; hashed with separate domain/salt. | FR-AUTH-08, NFR-SEC-01 | P0 | TODO |
@@ -83,3 +83,28 @@
 - **M3 Money Movement**: MW-022..025, MW-050
 - **M4 Full Product**: MW-030..034, MW-041..042
 - **M5 Hardening/Release**: MW-051..053
+
+## Progress Notes
+
+### MW-010 — Registration + OTP verification (Noman)
+- **Branch:** `feat/mw-010-registration-otp` (from `main`).
+- **Client implementation:**
+  - Signup form validates name, email, Pakistani phone and password mix before
+    any network call; the backend remains authoritative (SRS `FR-AUTH-11`).
+  - Registration issues the OTP; verification issues the token pair and
+    persists it in platform secure storage.
+  - Added six-cell OTP input with paste/autofill handling and a resend flow:
+    5-minute expiry countdown, 45-second client cooldown, typed rate-limit
+    errors and an explicit simulated-environment notice (no real SMS).
+  - Added `POST /auth/otp/request` endpoint and `ResendOtp` use case through
+    the clean architecture layers; registered in `AuthDi`.
+  - Simulated-environment acknowledgement is required on signup.
+- **Tests:** `test/features/auth/` — use-case validation (name/email/phone/password,
+  code normalization, resend), provider state machine (OTP window, throttling,
+  typed failures) and widget tests (disclosure, six OTP cells, cooldown).
+- **Verification:** `flutter test` 29/29 pass; `flutter analyze` has no errors
+  or warnings (16 pre-existing `deprecated_member_use` infos from the Flutter
+  SDK's `material.dart` deprecation, unrelated to this change).
+- **Server-side scope:** wallet auto-creation, Argon2id hashing, uniqueness,
+  OTP TTL/attempt limits and rate limiting remain backend responsibilities
+  (Workstream E / `MW-043`). The client never mutates balances or ledgers.

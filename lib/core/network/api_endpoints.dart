@@ -18,6 +18,7 @@ abstract class ApiEndpoints {
 
   // ── Auth ─────────────────────────────────────────────────────────────
   static const String register = '/auth/register';
+  static const String otpRequest = '/auth/otp/request';
   static const String otpVerify = '/auth/otp/verify';
   static const String login = '/auth/login';
   static const String refresh = '/auth/refresh';
@@ -69,7 +70,8 @@ abstract class ApiEndpoints {
   static const String adminAuditLogs = '/admin/audit-logs';
   static String adminUser(String id) => '/admin/users/$id';
   static String adminTransaction(String id) => '/admin/transactions/$id';
-  static String adminSimulation(String scenario) => '/admin/simulation/$scenario';
+  static String adminSimulation(String scenario) =>
+      '/admin/simulation/$scenario';
 
   /// Header carrying the client-generated idempotency token.
   static const String idempotencyKeyHeader = 'Idempotency-Key';

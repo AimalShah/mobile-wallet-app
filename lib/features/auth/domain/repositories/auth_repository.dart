@@ -28,6 +28,9 @@ abstract class AuthRepository {
     required String code,
   });
 
+  /// Requests a fresh OTP for a pending verification.
+  Future<Either<Failure, Unit>> resendOtp({required String phone});
+
   /// Signs out server-side and clears local session material.
   Future<Either<Failure, Unit>> logout();
 

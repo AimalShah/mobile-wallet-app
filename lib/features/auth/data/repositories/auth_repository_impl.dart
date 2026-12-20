@@ -20,8 +20,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, UserEntity>> login({
     required String email,
     required String password,
-  }) =>
-      _guard(() => remoteDataSource.login(email: email, password: password));
+  }) => _guard(() => remoteDataSource.login(email: email, password: password));
 
   @override
   Future<Either<Failure, UserEntity>> register({
@@ -29,22 +28,36 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String phone,
     required String password,
-  }) =>
-      _guard(
-        () => remoteDataSource.register(
-          fullName: fullName,
-          email: email,
-          phone: phone,
-          password: password,
-        ),
-      );
+  }) => _guard(
+    () => remoteDataSource.register(
+      fullName: fullName,
+      email: email,
+      phone: phone,
+      password: password,
+    ),
+  );
 
   @override
   Future<Either<Failure, UserEntity>> verifyOtp({
     required String phone,
     required String code,
-  }) =>
-      _guard(() => remoteDataSource.verifyOtp(phone: phone, code: code));
+  }) => _guard(() => remoteDataSource.verifyOtp(phone: phone, code: code));
+
+  @override
+  Future<Either<Failure, Unit>> resendOtp({required String phone}) async {
+    try {
+      await remoteDataSource.resendOtp(phone: phone);
+      return const Right(unit);
+    } on ServerException catch (e) {
+      return Left(Failure.fromCode(e.code, message: e.message));
+    } on NetworkException catch (e) {
+      return Left(Failure.network(e.message));
+    } on StorageException catch (e) {
+      return Left(Failure.validation(e.message));
+    } catch (_) {
+      return const Left(Failure.unknown());
+    }
+  }
 
   @override
   Future<Either<Failure, Unit>> logout() async {

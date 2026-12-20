@@ -26,6 +26,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscure = true;
+  bool _acceptedTerms = false;
+  bool _showTermsError = false;
 
   @override
   void dispose() {
@@ -38,7 +40,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final formValid = _formKey.currentState?.validate() ?? false;
+    if (!_acceptedTerms) {
+      setState(() => _showTermsError = true);
+    }
+    if (!formValid || !_acceptedTerms) return;
 
     final auth = context.read<AuthProvider>();
     await auth.signUp(
@@ -58,7 +64,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final auth = context.watch<AuthProvider>();
-    final submitting = auth.status == AuthStatus.loading;
+    final submitting = auth.isSubmitting;
 
     return Scaffold(
       body: SafeArea(
@@ -75,14 +81,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: BackButton(onPressed: () => context.go('/login')),
+                        child: BackButton(
+                          onPressed: () => context.go('/login'),
+                        ),
                       ),
                       8.ht,
-                      Text('Create your wallet',
-                          style: theme.textTheme.headlineSmall),
+                      Text(
+                        'Create your wallet',
+                        style: theme.textTheme.headlineSmall,
+                      ),
                       6.ht,
                       Text(
-                        'One wallet per person. It only takes a minute.',
+                        'One wallet per person. Your wallet activates after phone verification.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -163,15 +173,64 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           return null;
                         },
                       ),
-                      24.ht,
+                      10.ht,
+                      Text(
+                        'Use at least 8 characters. This is a simulated wallet, but use a unique password.',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      14.ht,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 24.w,
+                            height: 24.w,
+                            child: Checkbox(
+                              value: _acceptedTerms,
+                              onChanged: submitting
+                                  ? null
+                                  : (value) => setState(() {
+                                      _acceptedTerms = value ?? false;
+                                      _showTermsError = false;
+                                    }),
+                            ),
+                          ),
+                          10.wt,
+                          Expanded(
+                            child: Text(
+                              'I understand this is a simulated financial environment and no real money moves.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_showTermsError) ...[
+                        6.ht,
+                        Padding(
+                          padding: EdgeInsets.only(left: 34.w),
+                          child: Text(
+                            'Please confirm before creating your account.',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: AppColors.danger,
+                            ),
+                          ),
+                        ),
+                      ],
+                      20.ht,
                       AppButton(
+                        key: const Key('register_submit'),
                         label: 'Create account',
                         loading: submitting,
                         onPressed: submitting ? null : _submit,
                       ),
                       16.ht,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             'Already have an account?',
@@ -179,10 +238,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          4.wt,
                           TextButton(
-                            onPressed:
-                                submitting ? null : () => context.go('/login'),
+                            onPressed: submitting
+                                ? null
+                                : () => context.go('/login'),
                             child: const Text('Sign in'),
                           ),
                         ],

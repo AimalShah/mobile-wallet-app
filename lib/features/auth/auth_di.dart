@@ -8,6 +8,7 @@ import 'domain/usecases/check_session.dart';
 import 'domain/usecases/login_user.dart';
 import 'domain/usecases/logout_user.dart';
 import 'domain/usecases/register_user.dart';
+import 'domain/usecases/resend_otp.dart';
 import 'domain/usecases/verify_otp.dart';
 import 'presentation/providers/auth_provider.dart';
 
@@ -37,6 +38,7 @@ class AuthDi {
     getIt.registerLazySingleton<LoginUser>(() => LoginUser(getIt()));
     getIt.registerLazySingleton<RegisterUser>(() => RegisterUser(getIt()));
     getIt.registerLazySingleton<VerifyOtp>(() => VerifyOtp(getIt()));
+    getIt.registerLazySingleton<ResendOtp>(() => ResendOtp(getIt()));
     getIt.registerLazySingleton<LogoutUser>(() => LogoutUser(getIt()));
     getIt.registerLazySingleton<CheckSession>(() => CheckSession(getIt()));
 
@@ -51,6 +53,7 @@ class AuthDi {
         loginUser: getIt(),
         registerUser: getIt(),
         verifyOtp: getIt(),
+        resendOtp: getIt(),
         logoutUser: getIt(),
         checkSession: getIt(),
       ),
